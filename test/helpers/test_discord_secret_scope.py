@@ -51,10 +51,10 @@ def workflow_steps(source: str) -> list[tuple[int, int, str]]:
 
     steps = []
 
-    # Workflows use four-space YAML indentation and named, block-style steps.
+    # Workflows use two-space YAML indentation and named, block-style steps.
     # Stop at the next step or job, leaving their contents outside this scope.
     for index, line in enumerate(lines):
-        if not line.startswith("            - name:"):
+        if not line.startswith("      - name:"):
             continue
 
         end = index + 1
@@ -66,7 +66,7 @@ def workflow_steps(source: str) -> list[tuple[int, int, str]]:
             if content and not content.startswith("#"):
                 indentation = len(candidate) - len(candidate.lstrip())
 
-                if indentation <= 12:
+                if indentation <= 6:
                     break
 
             end += 1
@@ -242,14 +242,14 @@ class NotificationSecretScopeTests(unittest.TestCase):
                 if inherited:
                     sources["pages.yml"] = sources["pages.yml"].replace(
                         "jobs:\n",
-                        "env:\n    TOKEN: ${{ " + expression + " }}\n\njobs:\n",
+                        "env:\n  TOKEN: ${{ " + expression + " }}\n\njobs:\n",
                         1,
                     )
                 else:
                     sources["pages.yml"] = sources["pages.yml"].replace(
-                        "                  DISCORD_WEBHOOK_URL:",
-                        "                  TOKEN: ${{ " + expression + " }}\n"
-                        "                  DISCORD_WEBHOOK_URL:",
+                        "          DISCORD_WEBHOOK_URL:",
+                        "          TOKEN: ${{ " + expression + " }}\n"
+                        "          DISCORD_WEBHOOK_URL:",
                         1,
                     )
 
