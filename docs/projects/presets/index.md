@@ -11,7 +11,7 @@ A preset is a starting service selection in Maraudarr. Choose it in the [interac
 | 🗺️ Preset | 🎯 Use it for | ✅ Before launch |
 | --- | --- | --- |
 | 🏴‍☠️&nbsp;`plundarr` | Movies, television, ebooks, requests, monitoring, and VPN downloads | [Default quick start](../plundarr/quick-start.md) |
-| 🔞&nbsp;`boudoirr` | Whisparr automation, requests, Jellyfin playback, and Stash cataloging | [Boudoirr setup](boudoirr.md); Cruisarr requires private-image access |
+| 🔞&nbsp;`boudoirr` | Whisparr automation, requests, Jellyfin playback, and Stash cataloging | [Boudoirr setup](boudoirr.md); Velvarr is public and selected by default |
 | 🎞️&nbsp;`jellyfin`, 📺&nbsp;`plex` | One media server | [Media server setup](media-servers-and-books.md) |
 | 📚&nbsp;`calibre-web-automated` | Ebook library and ingest | [Book paths and ingest behavior](media-servers-and-books.md#calibre-web-automated) |
 | 🎭&nbsp;`duplex` | Plex curation and Plex/Jellyfin theme songs | [External configuration and keys](duplex.md) |

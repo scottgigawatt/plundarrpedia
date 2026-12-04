@@ -48,7 +48,7 @@ Regeneration rebuilds Homepage service cards while preserving existing `settings
 
 ## Back up and update
 
-Tracearr's database, Redis state, and internal backup workspace at `/data/backup` use project-scoped named Docker volumes. Regeneration, `docker compose down` without volume removal, and Plundarr's `make remove-stack` preserve these volumes. A host config archive does not dump databases or copy named volumes.
+Tracearr's database, Redis state, poster cache at `/data/tracearr/image-cache`, and internal backup workspace at `/data/backup` use project-scoped named Docker volumes. Regeneration, `docker compose down` without volume removal, and Plundarr's `make remove-stack` preserve these volumes. A host config archive does not dump databases or copy named volumes.
 
 With Tracearr running, export an application backup before updating:
 

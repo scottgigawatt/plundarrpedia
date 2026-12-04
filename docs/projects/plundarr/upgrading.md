@@ -13,7 +13,7 @@ The Maraudarr generator, generated Compose file, runtime images, and application
 - Record your preset, complete service selection, project name, image references, ports, mounts, and volumes.
 - Save the Compose file and private `.env` through a secret-aware backup process.
 - Export databases with each application's backup tools. [Tracearr](monitoring.md#back-up-and-update) uses named volumes; a host config archive does not contain its database.
-- Preserve external Kometa/Plex state and matching encryption keys for Cruisarr or Themerr. Keep a verified off-host recovery copy.
+- Preserve external Kometa/Plex state and matching encryption keys for Velvarr, Cruisarr, or Themerr. Keep a verified off-host recovery copy.
 
 Stop affected applications before raw database file copies. Never run two database instances against the same files. `make backup`, when using repository helpers, archives only the selected host config tree; `.env`, external paths, and named volumes need separate coverage.
 

@@ -35,7 +35,7 @@ Zero exit status means the startup readiness marker exists; it does not prove a 
 
 ## Port forwarding is unavailable
 
-Keep `PIA_PF=true` and choose a compatible region. Healthy saved settings survive restarts; use the [region regeneration procedure](../plundarr/configuration.md#vpn-region-selection) when intentionally changing them. Verify that Gluetun's forwarded port matches qBittorrent's listening port.
+Keep `PIA_PF=true` and choose a compatible region. Healthy saved settings survive restarts; use the [region regeneration procedure](../plundarr/configuration.md#vpn-region-selection) when intentionally changing them. If Gluetun has no port, check [forwarded-port recovery](automatic-recovery.md#recover-a-missing-forwarded-port) and its wait time. If Gluetun already has a port, compare it with qBittorrent's listening port and [check the forwarding hook](#qbittorrent-does-not-follow-the-tunnel).
 
 ## Gluetun reports a custom WireGuard error
 
@@ -59,7 +59,7 @@ See [Privateerr's detailed storage diagnostics](https://scottgigawatt.github.io/
 
 ## qBittorrent does not follow the tunnel
 
-The forwarding hook updates qBittorrent's port and VPN interface through its local API. It waits for the configured timeout. If qBittorrent starts too late, repair API access and reapply the hook or restart forwarding. A port-forwarding-only failure does not replace a healthy tunnel.
+The forwarding hook updates qBittorrent's port and VPN interface through its local API. It waits for the configured timeout. If qBittorrent starts too late, repair API access and reapply the hook or restart forwarding.
 
 `QBITTORRENT_WEBUI_PORT` coordinates the listener, host mapping, healthcheck, and default hook URL. Review explicit `QBITTORRENT_API_URL` overrides. The seeded API trusts loopback; every application sharing Gluetun's network shares that trust boundary. See [networking and VPN](../../guides/networking-and-vpn.md#shared-network-namespaces).
 
