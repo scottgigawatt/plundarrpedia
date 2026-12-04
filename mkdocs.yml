@@ -52,6 +52,7 @@ nav:
   - Plundarr:
       - Generate and start: projects/plundarr/quick-start.md
       - Connect your applications: projects/plundarr/connect-applications.md
+      - Bring an existing movie or TV library: projects/plundarr/existing-library.md
       - Configure settings: projects/plundarr/configuration.md
       - Homepage login: projects/plundarr/homepage.md
       - About Plundarr: projects/plundarr/index.md

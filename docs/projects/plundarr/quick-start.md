@@ -98,7 +98,7 @@ Use the machine running Docker as `YOUR-HOST`, or `localhost` when it is this co
 | Prowlarr | `http://YOUR-HOST:9696` | Complete initial authentication setup |
 | Radarr / Sonarr | `http://YOUR-HOST:7878` / `http://YOUR-HOST:8989` | Complete initial authentication setup |
 
-You have reached the first milestone when these UIs open and the VPN is healthy. Next, [connect your applications](connect-applications.md) so requests, downloads, and imports work together. Configure [Tracearr monitoring](monitoring.md) and other optional integrations afterward.
+You have reached the first milestone when these UIs open and the VPN is healthy. If your media is already on disk, [bring your existing movie or TV library](existing-library.md). For new downloads, [connect your applications](connect-applications.md). Configure [Tracearr monitoring](monitoring.md) and other optional integrations afterward.
 
 To stop the project while retaining settings and data:
 
