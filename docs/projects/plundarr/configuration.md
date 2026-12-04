@@ -66,9 +66,15 @@ Add provider credentials under **Settings → News-Servers**. `NZBGET_USER` and 
 
 Managers connect to `gluetun:6789`, without SSL, using those generated credentials. Browsers use `NZBGET_WEBUI_PORT`. Keep the internal port at `6789` to match integrations and healthchecks.
 
+## Extract archived torrents
+
+Select `unpackerr` when Radarr or Sonarr needs to import files inside torrent archives. Give the configured host user write access to `UNPACKERR_CONFIG_PATH` and `HOST_TORRENTS_DOWNLOADS_PATH`. The downloader, Unpackerr, and importing applications must see the same files at `/downloads/torrents`.
+
+Open the host port in `UNPACKERR_WEBUI_PORT`. Sign in as `admin` with the temporary password from the container log, then change the password under **Settings → Web server**. In **Settings**, add each importing application's reachable URL and API key. Test and save each connection. Check for a successful queue poll and confirm an archived download extracts where the importer expects it.
+
 ## Music and quality synchronization
 
-Select Lidarr for music or Recyclarr for Radarr/Sonarr quality settings in the picker. Lidarr requires amd64/arm64 and `HOST_MUSIC_PATH`. Recyclarr also selects Radarr/Sonarr and runs only under the `tools` profile.
+Select Lidarr for music or Recyclarr for Radarr/Sonarr quality settings in the picker. Lidarr requires amd64/arm64 and `HOST_MUSIC_PATH`. Recyclarr v9 also selects Radarr and Sonarr. Each manual command starts a temporary server under the `tools` profile and exits when it finishes. Configuration and sync state persist under `RECYCLARR_CONFIG_PATH`.
 
 Set Recyclarr's API keys, review `config/recyclarr/recyclarr.yml`, and start the target applications. From the generated project, preview first:
 

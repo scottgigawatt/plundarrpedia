@@ -39,12 +39,19 @@ All timing settings below use seconds:
 
 Detection can take several minutes. A healthy saved configuration is reused at startup; restarting does not force a different region. Recovery prefers eligible endpoints in the saved region, or stays in `PIA_PREFERRED_REGION` when automatic selection is disabled. Follow [region selection](../plundarr/configuration.md#vpn-region-selection) for an intentional change.
 
+## Recover a missing forwarded port
+
+On a healthy tunnel, Privateerr can switch to another shared PIA server in the same region if Gluetun has no forwarded port for five minutes. A switch briefly interrupts applications sharing the tunnel. Dedicated IPs keep their assigned server.
+
+Fresh Plundarr stacks that pair Privateerr and Gluetun enable `PRIVATEERR_RECOVER_ON_PORT_FORWARD` and pin a compatible Gluetun image. Regeneration preserves your choices. The standalone Privateerr example defaults this setting to `false`. Keep it off with Gluetun v3.41.3: established connections can leak traffic during WireGuard shutdown. Before enabling switching, choose an image containing the [shutdown fix](https://github.com/passteque/gluetun/pull/3510).
+
+Keep automatic recovery, PIA port forwarding, and Gluetun's PIA forwarding provider enabled. Set `PRIVATEERR_PORT_FORWARD_FAILURE_SECONDS` to adjust the wait (1–9999 seconds). When forwarding works, Privateerr logs `Gluetun tunnel is healthy and a forwarded port is assigned.` If two alternative addresses fail, Privateerr keeps the tunnel and you can inspect Gluetun's forwarding errors. See [Privateerr's setup and diagnostics](https://scottgigawatt.github.io/privateerr/automatic-recovery/#recover-a-missing-forwarded-port) for the settings and how to apply them.
+
 ## Limits and failure recovery
 
 - A stopped VPN pauses recovery. An unreachable or unauthorized API prevents new registrations.
 - Invalid credentials, a provider outage, or an unavailable selected region can prevent recovery.
 - Privateerr cannot start stopped containers, repair Docker, or reconnect an application to a replaced Gluetun network.
-- A port-forwarding problem alone does not replace an otherwise healthy tunnel. Check qBittorrent's API access and the forwarding hook.
 
 Recreate the full VPN group when replacing Gluetun. `depends_on.restart: true` follows explicit Compose-managed updates; it does not follow every external restart or image replacement. API recovery restarts neither container.
 

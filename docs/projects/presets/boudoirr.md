@@ -1,40 +1,41 @@
 ---
 title: Boudoirr
-description: Configure Whisparr, Cruisarr requests, Jellyfin playback, and optional independent automation instances.
+description: Configure Whisparr, Velvarr or Cruisarr requests, Jellyfin playback, and Stash cataloging.
 icon: material/heart
 status: updated
 ---
 
 # Boudoirr preset 🔞
 
-Boudoirr combines required Privateerr, Gluetun, FlareSolverr, Prowlarr, and Whisparr services. qBittorrent, Cruisarr, Jellyfin, Stash, Cleanuparr, and Watchtower are removable defaults. Maraudarr writes the project under `dist/boudoirr/`.
+Boudoirr combines required Privateerr, Gluetun, FlareSolverr, Prowlarr, and Whisparr services. qBittorrent, Velvarr, Jellyfin, Stash, Cleanuparr, and Watchtower are removable defaults. Maraudarr writes the project under `dist/boudoirr/`.
 
 ## Before you start
 
-Choose **Boudoirr** in the [interactive generator](../plundarr/quick-start.md#1-open-the-interactive-generator). Review the requirements below before launch. The Make examples on this page are optional [repository helpers](../plundarr/quick-start.md#use-repository-helpers-later). For the default Cruisarr selection, you also need:
+Choose **Boudoirr** in the [interactive generator](../plundarr/quick-start.md#1-open-the-interactive-generator). Review the requirements below before launch. The Make examples on this page are optional [repository helpers](../plundarr/quick-start.md#use-repository-helpers-later). To use Velvarr or Cruisarr, prepare:
 
-- An amd64 or arm64 host. Cruisarr does not support arm/v7.
-- Access to Cruisarr's private GitHub Container Registry (GHCR) package and a personal access token (classic) with `read:packages`.
+- An amd64 or arm64 host for the request app.
 - A Jellyfin server, API key, and account with access to the intended libraries.
-- Whisparr v3 and its API key. Prepare credentials for your selected metadata providers; TMDB discovery requires a TMDB API read access token, and scenes use StashDB.
+- A Whisparr instance and its API key. Velvarr uses ThePornDB (TPDB) for movies and StashDB for scenes. For TMDB movie discovery in Cruisarr, prepare a TMDB API read access token.
 
-Cruisarr connects to Jellyfin and Whisparr over the network. They can run in this project or on another reachable host. Plex alone cannot provide Cruisarr's Jellyfin login.
+Both request apps use Jellyfin for sign-in and reach Whisparr over the network. Either service can run on another reachable host. Velvarr's image is public. If you select Cruisarr, prepare [private registry access](#prepare-cruisarr-storage-and-image-access) on the deployment host before launch.
 
 ## Generate and review the preset
 
-In the picker, keep or deselect Cruisarr, Jellyfin, and Stash independently. From an optional Plundarr checkout, the equivalent default generation is:
+The picker starts with Velvarr selected. Choose either request app, both, or neither. Jellyfin and Stash each have their own selection. From a Plundarr checkout, generate the default stack with:
 
 ```sh
 make generate PRESET=boudoirr
 ```
 
-To use an external Jellyfin server, omit only the local playback service:
+To run both request apps, add `ADD_SERVICES=cruisarr` to the generation command. To use Cruisarr alone, also add `REMOVE_SERVICES=velvarr`.
+
+To use an external Jellyfin server, omit the local playback service:
 
 ```sh
 make generate PRESET=boudoirr REMOVE_SERVICES=jellyfin
 ```
 
-Use `REMOVE_SERVICES=cruisarr,jellyfin` to omit requests and the local Jellyfin server while retaining Stash. For a Usenet-only downloader lane:
+Use `REMOVE_SERVICES=velvarr,jellyfin` to omit requests and the local Jellyfin server while retaining Stash. For a Usenet-only downloader lane:
 
 ```sh
 make generate PRESET=boudoirr REMOVE_SERVICES=qbittorrent,cleanuparr ADD_SERVICES=sabnzbd
@@ -50,7 +51,9 @@ docker compose --project-directory dist/boudoirr config --quiet
 
 Whisparr mounts persistent child directories below `/data`; the writable parent is temporary. Set `/data` as the root folder, use `movies/` and `scenes/` naming prefixes, set **Scene Import Folder Format** to `import`, and set **Recycling Bin** to `/data/recycle`. Keep durable files in the mounted children, not directly in the temporary parent.
 
-Choose the movie metadata provider under **Settings → General → Movie metadata source** before importing. The fresh default is TMDB; TPDB is a separate choice, and scenes use StashDB. Directory names do not select a provider or convert existing records.
+Main and Alt default to `ghcr.io/whisparr/whisparr:v5-develop`. On first setup, finish authentication and use **Choose Metadata Sources** before importing. For Velvarr, select **StashDB** for scenes and **ThePornDB** for movies. For Cruisarr, match the movie source to the provider you plan to use for that connection. Whisparr locks these choices when you save them.
+
+To select stable v3, set `WHISPARR_IMAGE=ghcr.io/hotio/whisparr` and `WHISPARR_TAG=v3` in the generated `.env`. Alt uses `WHISPARR_ALT_IMAGE` and `WHISPARR_ALT_TAG` independently.
 
 For an independent second instance:
 
@@ -60,7 +63,24 @@ make generate PRESET=boudoirr ADD_SERVICES=whisparr-alt
 
 Whisparr Alt uses its own config, API key, libraries, recycle directory, download category, and host port (`16970` by default). Add it separately in Prowlarr at `http://whisparr-alt:6969`; the primary instance uses `http://whisparr:6969`. Process shared import staging through one instance at a time. Follow the [Whisparr Alt setup](https://github.com/scottgigawatt/plundarr/blob/main/docker/services/whisparr-alt/README.md) for provider and mount details.
 
+## Set up Velvarr
+
+Before launching, give the configured host user and group write access to `VELVARR_CONFIG_PATH` (default `./config/velvarr`). If using a reverse proxy, set `VELVARR_ORIGIN` to the public browser origin. When running both request apps, keep their data directories and keys separate and prepare Cruisarr's registry access first.
+
+1. Start the reviewed project and check Velvarr's health:
+
+    ```sh
+    docker compose --project-directory dist/boudoirr up --detach --pull always
+    docker compose --project-directory dist/boudoirr ps velvarr
+    ```
+
+2. Open your host on port `16700`, or the configured `VELVARR_WEBUI_PORT`. Read `VELVARR_SETUP_SECRET` from the private `.env` to complete owner setup.
+3. Connect Jellyfin and Whisparr. Within this project their addresses are `http://jellyfin:8096` and `http://whisparr:6969`. Use a browser-reachable Jellyfin address for playback.
+4. Save the TPDB and StashDB credentials in Velvarr. Test the connections and sign in with an admitted Jellyfin account. Confirm an approved request reaches the intended Whisparr library.
+
 ## Prepare Cruisarr storage and image access
+
+If you select Cruisarr, obtain access to its private GitHub Container Registry package and a personal access token (classic) with `read:packages`.
 
 Maraudarr generates `CRUISARR_SETUP_SECRET` and `CRUISARR_SECRET_KEY` in the private `.env` and preserves them on regeneration. Keep both private. `CRUISARR_CONFIG_PATH` defaults to `./config/cruisarr`, mounted at `/data` for SQLite state and encrypted settings. Cruisarr needs no media or download mounts.
 
@@ -131,7 +151,9 @@ See [Jellyfin clients and customization](media-servers-and-books.md#customize-je
 ## Back up requests and libraries
 
 > [!IMPORTANT]
-> Back up Cruisarr's complete stopped data directory, including SQLite journal or write-ahead log files, with its matching `CRUISARR_SECRET_KEY` from `.env`. Losing the matching key prevents recovery of encrypted credentials. `make backup` does not include `.env` or data outside the selected config tree.
+> For each selected request app, back up its complete stopped data directory, including SQLite journal files. Keep the matching `VELVARR_SECRET_KEY` or `CRUISARR_SECRET_KEY` from `.env` separately. Restoring encrypted credentials requires that app's matching key. `make backup` does not include `.env` or data outside the selected config tree.
+
+Follow the [Velvarr backup and restore procedure](https://scottgigawatt.github.io/plundarr/project-guides/velvarr/#back-up-request-data) for its storage and key.
 
 Cruisarr is excluded from Watchtower because the watcher has no private-registry credentials. Before an intentional update, stop Cruisarr, copy its complete data directory and matching key, then start it again. With an authenticated deployment account, pull and recreate Cruisarr:
 

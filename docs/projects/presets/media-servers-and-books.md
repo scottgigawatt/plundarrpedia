@@ -84,13 +84,21 @@ Back up the complete configuration directory and Calibre library, including its 
 > [!IMPORTANT]
 > Calibre-Web Automated image releases can migrate persistent databases, so Plundarr excludes the service from Watchtower. Review and apply its image updates intentionally.
 
+## Add Audiobookshelf
+
+Select `audiobookshelf` in Maraudarr to serve an audiobook library. By default, `AUDIOBOOKSHELF_BOOKS_PATH` maps `/volume1/audiobooks` read-only to `/audiobooks`. An existing Plex server can read the same files. Give the configured host user read access to the books and write access to Audiobookshelf's config and metadata directories. Keep the config directory on local storage for SQLite.
+
+Open the host port in `AUDIOBOOKSHELF_WEBUI_PORT` and create the administrator account before sharing the address. Add a book library at `/audiobooks`, or select one subfolder per library to keep collections separate. Scan a library and play a title to check access.
+
+Leave `AUDIOBOOKSHELF_PODCASTS_PATH` empty for books alone. To add podcasts, set it to a writable host directory in the generated `.env`, regenerate with the same service selection, and recreate Audiobookshelf. Add a podcast library at `/podcasts`.
+
 ## Add services to another preset
 
 Jellyfin, Plex, and Calibre-Web Automated are also selectable services. Select them in the picker, or from a source checkout use these independent examples:
 
 ```sh
 make generate ADD_SERVICES=plex
-make generate PRESET=boudoirr REMOVE_SERVICES=cruisarr
+make generate PRESET=boudoirr REMOVE_SERVICES=velvarr
 make generate REMOVE_SERVICES=calibre-web-automated
 ```
 

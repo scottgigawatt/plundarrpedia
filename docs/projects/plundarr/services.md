@@ -27,7 +27,8 @@ Choose services for the tasks you need. `make services` and `make presets` repor
 | Radarr, Sonarr, Sonarr Anime, Lidarr | Movie, television, separate anime, or music management |
 | Whisparr and Whisparr Alt | Independent adult-media instances with separate providers, state, and categories |
 | Bazarr | Subtitles |
-| Seerr or Cruisarr | Media requests; Cruisarr uses Jellyfin authentication |
+| Seerr, Velvarr, or Cruisarr | Media requests. Boudoirr offers public Velvarr and private Cruisarr with Jellyfin sign-in. |
+| Unpackerr | [Extract downloaded archives](configuration.md#extract-archived-torrents) for import by Radarr or Sonarr |
 | Cleanuparr | Policy-driven rejected/stalled download cleanup |
 | Recyclarr | Explicit preview/apply of Radarr/Sonarr quality settings |
 
@@ -41,9 +42,10 @@ Lidarr supports amd64/arm64, not arm/v7. Cruisarr requires amd64/arm64 and priva
 | Jellyfin | Media server with a writable `/data` root |
 | Stash | Independent adult-media cataloging and playback with protected shared media |
 | Jellyfin Vue | Optional experimental browser client; requires a browser-reachable Jellyfin server |
+| Audiobookshelf | [Serve read-only audiobooks](../presets/media-servers-and-books.md#add-audiobookshelf) with optional podcast storage |
 | Calibre-Web Automated | Ebook library and automatic ingest |
 
-Jellyfin and Cruisarr/Vue can connect across projects; selecting a client does not force a local Jellyfin server. Stash is a removable Boudoirr default; see [shared-library setup](../presets/boudoirr.md#add-stash-cataloging) before enabling file changes. Vue and Calibre-Web Automated require amd64/arm64. Calibre's ingest directory removes processed files, and its image is excluded from Watchtower because updates can migrate databases. Follow [media-server and ebook setup](../presets/media-servers-and-books.md).
+Velvarr, Cruisarr, and Jellyfin Vue can connect to a Jellyfin server in another project. Stash is a removable Boudoirr default; see [shared-library setup](../presets/boudoirr.md#add-stash-cataloging) before enabling file changes. Vue and Calibre-Web Automated require amd64/arm64. Calibre's ingest directory removes processed files, and its image is excluded from Watchtower because updates can migrate databases. Follow [media-server and ebook setup](../presets/media-servers-and-books.md).
 
 ## Media curation utilities
 
