@@ -99,7 +99,7 @@ LABEL org.opencontainers.image.title="Plundarrpedia" \
 # Remove unused curl, dynamic modules, and their transitive libraries.
 # This static site needs only Nginx's built-in HTTP features; no module is loaded.
 # The healthcheck uses BusyBox wget rather than curl.
-# Upgrade stable Alpine libraries and require fixed PCRE2, zlib, and OpenSSL releases.
+# Require stable Alpine releases containing the BusyBox, PCRE2, zlib, and OpenSSL fixes.
 #
 USER 0
 RUN apk del --no-cache \
@@ -110,10 +110,11 @@ RUN apk del --no-cache \
         nginx-module-xslt && \
     apk upgrade --no-cache && \
     apk add --no-cache \
+        "busybox>=1.37.0-r32" \
         "pcre2>=10.49-r0" \
         "zlib>=1.3.2-r1" \
-        "libcrypto3>=3.5.9-r1" \
-        "libssl3>=3.5.9-r1"
+        "libcrypto3>=3.5.10-r0" \
+        "libssl3>=3.5.10-r0"
 
 #
 # Copy the hardened server configuration and generated static site.
