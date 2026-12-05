@@ -206,6 +206,16 @@ jobs:
           exit-code: 1
 
       #
+      # Use the Dockerfile label for both the platform images and the GHCR index.
+      #
+      - name: "Read the Plundarrpedia cargo description 🏷️"
+        id: read-plundarrpedia
+        shell: bash
+        run: |
+          description=$(sed -n 's/^[[:space:]]*org\.opencontainers\.image\.description="\([^"]*\)".*/\1/p' docker/Dockerfile)
+          printf 'description=%s\n' "${description:?Missing Plundarrpedia Dockerfile description}" >> "$GITHUB_OUTPUT"
+
+      #
       # Generate branch, commit, and semantic-version tags from the event.
       #
       - name: "Chart Plundarrpedia Tags 🗺️"
@@ -213,6 +223,8 @@ jobs:
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302  # v6
         with:
           images: ${{ env.PLUNDARRPEDIA_IMAGE_REF }}
+          labels: |
+            org.opencontainers.image.description=${{ steps.read-plundarrpedia.outputs.description }}
           flavor: |
             latest=auto
           tags: |
@@ -236,7 +248,7 @@ jobs:
           labels: ${{ steps.meta-plundarrpedia.outputs.labels }}
           annotations: |
             index:org.opencontainers.image.title=Plundarrpedia
-            index:org.opencontainers.image.description=A one-stop wiki for Plundarr, Privateerr, Plex utilities, and self-hosted media automation.
+            index:org.opencontainers.image.description=${{ steps.read-plundarrpedia.outputs.description }}
             index:org.opencontainers.image.source=https://github.com/${{ github.repository }}
             index:org.opencontainers.image.documentation=https://scottgigawatt.github.io/plundarrpedia/
           build-args: |
@@ -245,6 +257,18 @@ jobs:
             IMAGE_VERSION=${{ steps.meta-plundarrpedia.outputs.version }}
           sbom: true
           provenance: true
+
+      - name: "Check the Plundarrpedia cargo description 🏷️"
+        env:
+          IMAGE_REF: ${{ env.PLUNDARRPEDIA_IMAGE_REF }}
+          IMAGE_DIGEST: ${{ steps.publish-plundarrpedia.outputs.digest }}
+          EXPECTED_DESCRIPTION: ${{ steps.read-plundarrpedia.outputs.description }}
+        shell: bash
+        run: |
+          docker buildx imagetools inspect "$IMAGE_REF@$IMAGE_DIGEST" --raw |
+            jq -e --arg expected "$EXPECTED_DESCRIPTION" '
+              ($expected | length > 0) and (.manifests | length > 0) and
+              .annotations["org.opencontainers.image.description"] == $expected'
 
       #
       # Attach GitHub provenance to the exact manifest digest that was
