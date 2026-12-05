@@ -14,10 +14,10 @@ Boudoirr combines required Privateerr, Gluetun, FlareSolverr, Prowlarr, and Whis
 Choose **Boudoirr** in the [interactive generator](../plundarr/quick-start.md#1-open-the-interactive-generator). Review the requirements below before launch. The Make examples on this page are optional [repository helpers](../plundarr/quick-start.md#use-repository-helpers-later). To use Velvarr or Cruisarr, prepare:
 
 - An amd64 or arm64 host for the request app.
-- A Jellyfin server, API key, and account with access to the intended libraries.
+- For Velvarr or Cruisarr with Jellyfin sign-in, a Jellyfin server, API key, and account with access to the intended libraries. For Stash-only Cruisarr, a Stash server and its API key.
 - A Whisparr instance and its API key. Velvarr uses ThePornDB (TPDB) for movies and StashDB for scenes. For TMDB movie discovery in Cruisarr, prepare a TMDB API read access token.
 
-Both request apps use Jellyfin for sign-in and reach Whisparr over the network. Either service can run on another reachable host. Velvarr's image is public. If you select Cruisarr, prepare [private registry access](#prepare-cruisarr-storage-and-image-access) on the deployment host before launch.
+Both request apps reach Whisparr over the network. Whisparr and the media server can run on another reachable host. Velvarr's image is public. If you select Cruisarr, prepare [private registry access](#prepare-cruisarr-storage-and-image-access) on the deployment host before launch.
 
 ## Generate and review the preset
 
@@ -94,7 +94,7 @@ docker login ghcr.io
 
 Enter your GitHub username and use the token as the password. Confirm `Login Succeeded`. Keep the token out of `.env`, Compose files, commands, and logs. Synology Container Manager also needs authenticated registry access on the NAS; a workstation login does not authenticate it.
 
-Keep `CRUISARR_IMAGE` as the repository and `CRUISARR_TAG` as the separate image tag. The defaults select `ghcr.io/scottgigawatt/cruisarr:latest`. See [private-image access](https://github.com/scottgigawatt/cruisarr/blob/main/docs/operations/private-images.md) for package permissions.
+Keep `CRUISARR_IMAGE` as the repository and `CRUISARR_TAG` as the separate image tag. The defaults select `ghcr.io/scottgigawatt/cruisarr:latest`. Choose a tag using [Plundarr’s Cruisarr image guide](https://scottgigawatt.github.io/plundarr/project-guides/cruisarr/#authenticate-and-select-the-image). See [private-image access](https://github.com/scottgigawatt/cruisarr/blob/main/docs/operations/private-images.md) for package permissions.
 
 For an HTTPS reverse proxy, set `CRUISARR_ORIGIN` to the exact browser origin, without a path or trailing slash, and forward the HTTPS scheme. For example:
 
@@ -102,7 +102,7 @@ For an HTTPS reverse proxy, set `CRUISARR_ORIGIN` to the exact browser origin, w
 CRUISARR_ORIGIN="https://cruisarr.example.com"
 ```
 
-Keep `CRUISARR_ALLOW_HTTP=1` when Whisparr or Jellyfin uses private HTTP. Cruisarr's saved **Allow private HTTP** setting overrides this fallback. Recreate the container after changing environment values; a restart does not reload them.
+Keep `CRUISARR_ALLOW_HTTP=1` when Stash, Jellyfin, or Whisparr uses private HTTP. Cruisarr's saved **Allow private HTTP** setting overrides this fallback. Recreate the container after changing environment values; a restart does not reload them.
 
 ## Complete Cruisarr owner setup
 
@@ -114,11 +114,15 @@ Keep `CRUISARR_ALLOW_HTTP=1` when Whisparr or Jellyfin uses private HTTP. Cruisa
     ```
 
 2. Confirm the VPN is healthy in local Privateerr/Gluetun logs, then open Cruisarr at the configured browser address. Boudoirr defaults to host port `16699`; the internal port is `6699`. Read `CRUISARR_SETUP_SECRET` locally from `.env` for first-run setup.
-3. Connect Jellyfin with your account, API key, and intended libraries. Use `http://jellyfin:8096` inside this project or an address reachable from Cruisarr for an external server.
-4. Set Jellyfin's external playback URL to the address users open in their browsers.
+3. Choose your library. Use a server URL reachable from Cruisarr and a playback URL reachable from your browser.
+
+    - **Stash only** — Enter a local owner username and a password of at least 15 characters, plus the Stash URLs and Stash API key. The local service address is `http://stash:9999`.
+    - **Jellyfin** — Enter your owner account, Jellyfin URLs, and API key. The local service address is `http://jellyfin:8096`. Choose **Inspect connection**, select the owner's libraries, and confirm ownership.
+
+4. Choose **Create owner account**.
 5. Connect Whisparr at `http://whisparr:6969` with its API key. Add an optional Alt instance at `http://whisparr-alt:6969` with its own key.
 6. Match each connection's movie provider to that Whisparr instance. Cruisarr supports TPDB and TMDB movies, StashDB scenes, and multiple Whisparr connections. Choose the default scene instance and configure provider credentials, root folders, quality profiles, and path mappings.
-7. Admit the intended Jellyfin users and test sign-in. Submit representative movie and scene requests, confirm the intended Whisparr receives them, and verify playback after fulfillment.
+7. Test local owner sign-in for Stash-only setup, or admit and test the intended Jellyfin users. Submit representative movie and scene requests, confirm the intended Whisparr receives them, and verify playback after fulfillment.
 
 With default mounts, primary Whisparr's `/data/movies` corresponds to Jellyfin's `/data/movies/main`; Alt's corresponds to `/data/movies/alt`. Scene paths follow `/data/scenes/main` and `/data/scenes/alt`. Adjust mappings when host paths change; do not expose staging or recycle folders as playback libraries.
 
@@ -146,7 +150,7 @@ Jellyfin playback is selected by default. Its Web client supports preserved host
 make generate PRESET=boudoirr ADD_SERVICES=jellyfin-vue
 ```
 
-See [Jellyfin clients and customization](media-servers-and-books.md#customize-jellyfin-web-and-vue) for browser URLs, theme activation, privacy configuration, and client-specific limits. Plex is an optional additional service with host networking; Cruisarr still requires Jellyfin for sign-in.
+See [Jellyfin clients and customization](media-servers-and-books.md#customize-jellyfin-web-and-vue) for browser URLs, theme activation, privacy configuration, and client-specific limits. Plex is an optional additional service with host networking.
 
 ## Back up requests and libraries
 
@@ -162,7 +166,7 @@ docker compose --project-directory dist/boudoirr pull cruisarr
 docker compose --project-directory dist/boudoirr up -d cruisarr
 ```
 
-Repeat the sign-in, connection, and request checks after updating. To recover, stop Cruisarr, restore into fresh storage, point `CRUISARR_CONFIG_PATH` at it, restore the matching key and permissions, then recreate and verify the service. Keep the original data until recovery is verified. See [Cruisarr backup and recovery](https://github.com/scottgigawatt/cruisarr/blob/main/docs/operations/setup-and-configuration.md#backup-and-recovery) for application details.
+Repeat the sign-in, connection, and request checks after updating. To recover, stop Cruisarr, restore into fresh storage, point `CRUISARR_CONFIG_PATH` at it, restore the matching key and permissions, then recreate and verify the service. Keep the original data until recovery is verified. See [Cruisarr backup and recovery](https://github.com/scottgigawatt/cruisarr/blob/main/docs/operations/maintenance.md#backup-and-recovery) for application details.
 
 Keep recovery copies off-host and outside the config tree. Export each Whisparr instance's backup separately; stop it before raw file copies. Regeneration preserves state and secrets but does not stop omitted containers. Review [update and backup checks](../plundarr/upgrading.md) before pulling images or deleting host configuration.
 
