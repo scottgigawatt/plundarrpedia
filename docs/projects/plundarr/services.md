@@ -27,7 +27,7 @@ Choose services for the tasks you need. `make services` and `make presets` repor
 | Radarr, Sonarr, Sonarr Anime, Lidarr | Movie, television, separate anime, or music management |
 | Whisparr and Whisparr Alt | Independent adult-media instances with separate providers, state, and categories |
 | Bazarr | Subtitles |
-| Seerr, Velvarr, or Cruisarr | Media requests. Boudoirr offers public Velvarr and private Cruisarr with Jellyfin sign-in. |
+| Seerr, Velvarr, or Cruisarr | Media requests. Boudoirr offers public Velvarr with Jellyfin sign-in and private Cruisarr with either Stash-only local sign-in or Jellyfin sign-in. |
 | Unpackerr | [Extract downloaded archives](configuration.md#extract-archived-torrents) for import by Radarr or Sonarr |
 | Cleanuparr | Policy-driven rejected/stalled download cleanup |
 | Recyclarr | Explicit preview/apply of Radarr/Sonarr quality settings |
