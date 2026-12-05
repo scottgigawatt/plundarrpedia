@@ -48,6 +48,15 @@ Confirm the intended region and healthy tunnel in local logs. In Synology Contai
 
 Set the browser address and sign in with the generated password using [Homepage login](homepage.md). After the primary workflow works, configure [Tracearr monitoring](monitoring.md), which requires its own database backup export.
 
+### Apply a shared palette with Swatcharr
+
+Anyone who can reach the picker can change the palette for everyone. Keep it on a trusted network or use an authenticated reverse proxy that forwards the original Host header.
+
+1. Select **Swatcharr** in Maraudarr alongside the apps you want to theme and generate the stack.
+2. Check `SWATCHARR_WEBUI_PORT` in the generated `.env`. If you use a reverse proxy, set `SWATCHARR_ALLOWED_HOST` to its hostname. To pull the picker from Docker Hub, set `SWATCHARR_IMAGE=docker.io/scottgigawatt/swatcharr` and keep the generated `SWATCHARR_TAG` so the picker matches its client files.
+3. Apply the generated Compose project. Open your host at the picker port or use the **Swatcharr** card if you selected Homepage. For apps that need a one-time setup, follow the [client integration instructions](https://scottgigawatt.github.io/swatcharr/integrations/#choose-the-client-integration).
+4. Choose a swatch, select **Apply theme**, and reload a connected app to see its colors change. To restore the app’s own colors, apply **App default**.
+
 ## Download client selection
 
 qBittorrent is the default torrent client. SABnzbd and NZBGet are optional Usenet clients; they need provider credentials in their own interfaces and do not use PIA's forwarded torrent peer port. All selected download clients share Gluetun's network. Configure each manager's categories and credentials explicitly.
