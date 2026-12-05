@@ -64,6 +64,7 @@ Kometa uses external operator-owned configuration. Themerr requires amd64/arm64 
 | --- | --- |
 | Tracearr | Media monitoring with TimescaleDB/Redis companions; amd64/arm64 |
 | Homepage | Dashboard with generated shared-password login |
+| Swatcharr | [Choose a shared palette](configuration.md#apply-a-shared-palette-with-swatcharr) for supported web interfaces |
 | Duplicati | Encrypted configuration/host-data backups |
 | Portainer | Docker management through the host socket |
 | Speedtest Tracker and Apprise | Network history and notifications |

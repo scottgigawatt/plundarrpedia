@@ -35,6 +35,8 @@ The `privacy-config.json` example omits Chromecast and YouTube players; it does 
 @import url("custom/boudoirr.css");
 ```
 
+To use your [shared Swatcharr palette](../plundarr/configuration.md#apply-a-shared-palette-with-swatcharr) in Jellyfin Web, add the [stack palette import](https://github.com/scottgigawatt/plundarr/blob/main/docker/services/jellyfin/config/web/README.md#follow-the-stack-palette) in **Branding → Custom CSS**.
+
 Local alternative styles and account-specific settings are covered in the [Jellyfin customization guide](https://scottgigawatt.github.io/plundarr/project-guides/jellyfin/). Web configuration/CSS do not customize Vue or all native clients. Check plugin compatibility against the selected server rather than installing every suggested extension.
 
 The experimental Vue frontend is optional and does not force a local server. Select it in the picker, or use the optional [repository helpers](../plundarr/quick-start.md#use-repository-helpers-later):
