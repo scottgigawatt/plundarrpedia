@@ -73,7 +73,7 @@ repos:
   # Lint the production Dockerfile against container image best practices.
   #
   - repo: https://github.com/hadolint/hadolint
-    rev: v2.15.1
+    rev: v2.16.1
     hooks:
       - id: hadolint-docker
 
