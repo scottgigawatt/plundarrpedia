@@ -47,9 +47,9 @@
             "customType": "regex",
             "managerFilePatterns": ["/^example\\.env$/"],
             "matchStrings": [
-                "MKDOCS_MATERIAL_TAG=\"\\$\\{MKDOCS_MATERIAL_TAG:-(?<currentValue>[^@\\s}]+)@(?<currentDigest>sha256:[a-f0-9]+)\\}\""
+                "DOCS_PYTHON_TAG=\"\\$\\{DOCS_PYTHON_TAG:-(?<currentValue>[^@\\s}]+)@(?<currentDigest>sha256:[a-f0-9]+)\\}\""
             ],
-            "depNameTemplate": "squidfunk/mkdocs-material",
+            "depNameTemplate": "python",
             "datasourceTemplate": "docker",
             "versioningTemplate": "docker"
         },
@@ -85,7 +85,7 @@
             "matchManagers": ["custom.regex", "docker-compose", "dockerfile"]
         },
         {
-            "groupName": "MkDocs dependencies",
+            "groupName": "Zensical dependencies",
             "matchManagers": ["pip_requirements"]
         },
 

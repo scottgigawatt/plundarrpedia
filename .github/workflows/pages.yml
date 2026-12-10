@@ -18,7 +18,7 @@ on:
     paths:
       - "docs/**"
       - "overrides/**"
-      - "mkdocs.yml"
+      - "zensical.toml"
       - "requirements.txt"
       - ".github/workflows/pages.yml"
       - ".github/discord/**"
@@ -56,6 +56,7 @@ jobs:
       - name: "Grab the Logbook 📖"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       #
@@ -87,7 +88,7 @@ jobs:
       - name: "Ready the Python Quill 🪶"
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
         with:
-          python-version: "3.15"
+          python-version: "3.15.3"
           cache: pip
 
       - name: "Load the Cartographer's Tools 🧰"
@@ -105,7 +106,7 @@ jobs:
       # then package the generated site for the deployment job.
       #
       - name: "Render Every Chart 🔎"
-        run: mkdocs build --strict
+        run: zensical build --clean
 
       - name: "Crate the Site Artifact 📦"
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5

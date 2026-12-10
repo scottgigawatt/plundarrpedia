@@ -24,7 +24,7 @@ on:
       - "overrides/**"
       - "docker/**"
       - "docker-compose.yml"
-      - "mkdocs.yml"
+      - "zensical.toml"
       - "requirements.txt"
       - "Makefile"
       - "example.env"
@@ -186,6 +186,8 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7
         with:
           context: .
+          build-contexts: |
+            git-history=.git
           file: docker/Dockerfile
           load: true
           tags: ${{ env.PLUNDARRPEDIA_IMAGE_REF }}:scan
@@ -241,6 +243,8 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7
         with:
           context: .
+          build-contexts: |
+            git-history=.git
           file: docker/Dockerfile
           platforms: ${{ env.IMAGE_PLATFORMS }}
           push: true

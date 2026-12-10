@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  *
- * extra.css: Chart-room color system and Material component refinements for
+ * extra.css: Chart-room color system and Zensical component refinements for
  *            the Plundarrpedia public site.
  */
 
@@ -346,7 +346,7 @@ body {
   box-shadow: 0 0.45rem 1.35rem var(--pedia-shadow);
 }
 
-/* Style GitHub alert types that Material does not define natively. */
+/* Style GitHub alert types with project-specific accents. */
 .md-typeset .admonition.important {
   --pedia-alert-color: #9e60eb;
   --pedia-alert-tint: #9e60eb1a;

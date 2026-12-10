@@ -27,7 +27,7 @@ cp example.env .env
 make docs-serve
 ```
 
-Keep an existing `.env`; never overwrite it for validation. The preview opens at <http://localhost:8000>; change the authoring port with `make docs-serve MKDOCS_AUTHOR_PORT=8001`. Initial tool builds/hooks can need network access.
+Keep an existing `.env`; never overwrite it for validation. The preview opens at <http://localhost:8000>; change the authoring port with `make docs-serve DOCS_AUTHOR_PORT=8001`. Initial tool builds/hooks can need network access.
 
 ## Page structure
 
@@ -47,7 +47,7 @@ Use one H1, sentence-case headings, and a logical hierarchy. Registry copy is wr
 
 Use descriptive relative links, language-labeled fences, and blank lines around blocks. Copyable commands use `sh` without prompts or prose comments; output uses `console`. Keep ordinary paragraphs on one physical source line with editor wrapping.
 
-Number ordered procedures; use bullets for parallel choices and tables for genuine comparisons. Material tabs/cards belong only where `mkdocs.yml` supports them. Shared repository Markdown must render on GitHub. Give images meaningful alt text and diagrams an equivalent explanation.
+Number ordered procedures; use bullets for parallel choices and tables for genuine comparisons. Use Zensical tabs and cards only on pages built with `zensical.toml`. Shared repository Markdown must render on GitHub. Give images meaningful alt text and diagrams an equivalent explanation.
 
 ## Writing standard
 
@@ -61,7 +61,7 @@ Review the changed reader journey from its entry point through verification, inc
 
 ## GitHub alerts
 
-Use native GitHub alerts; `pymdownx.quotes` renders them on the site. Most pages need at most one or two. Avoid consecutive alerts, routine commands inside callouts, custom titles, or MkDocs-only `!!!` syntax.
+Use native GitHub alerts; `pymdownx.quotes` renders them on the site. Most pages need at most one or two. Avoid consecutive alerts, routine commands inside callouts, custom titles, or site-only `!!!` syntax.
 
 | Alert | Use |
 | --- | --- |
@@ -79,7 +79,7 @@ Never publish credentials, webhook URLs, live VPN configuration, private hostnam
 
 ## Lint and preview
 
-`make markdown` runs markdownlint; `make docs-serve` provides the live Material preview. Make checks Docker/Compose availability while parsing even these targets. Check GitHub rendering separately for repository-only files.
+`make markdown` runs markdownlint; `make docs-serve` provides the live Zensical preview. Make checks Docker/Compose availability while parsing even these targets. Check GitHub rendering separately for repository-only files.
 
 ## Full validation
 
@@ -96,7 +96,7 @@ Check spelling, relative links/anchors, navigation, alerts, code, and affected l
 
 For workflow notification changes, run `make test-workflows` with Python 3, a POSIX shell, and `jq`. This suite uses synthetic data and a stubbed transport; it never sends to Discord. Follow the [notification guide](https://github.com/scottgigawatt/plundarrpedia/blob/main/.github/discord/README.md) for destination setup, payload previews, and expected results.
 
-Run `make config` with public defaults for Compose changes, `make build` for image/theme/requirements changes, and `make build-platforms` when published platforms can be affected. Neither strict MkDocs nor lint proves all external links work or live instructions succeed.
+Run `make config` with public defaults for Compose changes, `make build` for image/theme/requirements changes, and `make build-platforms` when published platforms can be affected. Strict Zensical builds and lint check local source. Verify external links and live instructions separately.
 
 ## Repository style
 

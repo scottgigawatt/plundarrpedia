@@ -11,7 +11,7 @@
 ## Validation 🧪
 
 - [ ] `make markdown` for Markdown changes
-- [ ] `make docs` for pages, navigation, theme, or MkDocs configuration
+- [ ] `make docs` for pages, navigation, theme, or Zensical configuration
 - [ ] `make config` for Compose or environment changes
 - [ ] `make build` for Dockerfile, requirements, theme, or runtime changes
 - [ ] `make build-platforms` for image inputs or published-platform changes

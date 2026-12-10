@@ -53,7 +53,7 @@ Plundarrpedia helps you run [Privateerr](https://github.com/scottgigawatt/privat
 
 <p align="center">
   <a href="https://github.com/scottgigawatt/plundarrpedia/actions/workflows/build-and-push.yml"><img src="https://img.shields.io/badge/Image%20scan-Trivy-A32BA3?style=flat&amp;logo=aqua&amp;logoColor=white&amp;color=AF2A93&amp;labelColor=AF2A93" alt="Container images scanned with Trivy" /></a>
-  <a href="https://scottgigawatt.github.io/plundarrpedia/"><img src="https://img.shields.io/badge/Docs-Read%20wiki-C42878?style=flat&amp;logo=materialformkdocs&amp;logoColor=white&amp;color=C1287C&amp;labelColor=C1287C" alt="Read the Plundarrpedia wiki" /></a>
+  <a href="https://scottgigawatt.github.io/plundarrpedia/"><img src="https://img.shields.io/badge/Docs-Read%20wiki-C42878?style=flat&amp;color=C1287C&amp;labelColor=C1287C" alt="Read the Plundarrpedia wiki" /></a>
   <a href="https://github.com/scottgigawatt/plundarrpedia"><img src="https://img.shields.io/badge/dynamic/xml?label=Badge%20views&amp;style=flat&amp;logo=github&amp;logoColor=white&amp;url=https%3A%2F%2Fvisitor-badge.laobi.icu%2Fbadge%3Fpage_id%3Dscottgigawatt.plundarrpedia&amp;query=%28%2F%2F%2A%5Blocal-name%28%29%3D%27text%27%5D%29%5Blast%28%29%5D&amp;color=CC2B6F&amp;labelColor=CC2B6F" alt="Cached visitor-badge request count, not unique visitors" /></a>
 </p>
 

@@ -16,9 +16,9 @@ The source repositories own behavior and exact configuration. This wiki owns cro
 
 Local theme overrides provide the chart-room palette and connected SVG diagrams. Instructions remain readable in light/dark themes and on narrow screens.
 
-## Material features in use
+## Zensical features in use { #material-features-in-use }
 
-Search, navigation, tabs, card grids, and copyable code support reader tasks. See the [contribution guide](../CONTRIBUTING.md) before using renderer-specific syntax.
+Use search and navigation to find a guide. Copy code snippets or use the page action to copy the entire guide as Markdown. Published pages show author credits and revision dates from Git. See the [contribution guide](../CONTRIBUTING.md) before using renderer-specific syntax.
 
 ## Publishing model
 

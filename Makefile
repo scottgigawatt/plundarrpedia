@@ -88,7 +88,7 @@ SITE_SERVICE               ?= site
 # Static site and authoring settings passed to the Compose tool services.
 #
 SITE_OUTPUT_PATH    ?= site
-MKDOCS_AUTHOR_PORT  ?= 8000
+DOCS_AUTHOR_PORT    ?= $(if $(MKDOCS_AUTHOR_PORT),$(MKDOCS_AUTHOR_PORT),8000)
 
 #
 # Multi-architecture validation settings. Buildx remains responsible for this
@@ -103,8 +103,8 @@ BUILDX_OUTPUT_OPTIONS       ?= --output type=cacheonly
 BUILDX_TAG_OPTIONS          ?= --tag ghcr.io/scottgigawatt/plundarrpedia:multiarch-local
 BUILDX_FILE_OPTIONS         ?= --file $(DOCKERFILE)
 BUILDX_BUILD_ARG_OPTIONS    ?= \
-	--build-arg MKDOCS_MATERIAL_IMAGE="$${MKDOCS_MATERIAL_IMAGE}" \
-	--build-arg MKDOCS_MATERIAL_TAG="$${MKDOCS_MATERIAL_TAG}" \
+	--build-arg DOCS_PYTHON_IMAGE="$${DOCS_PYTHON_IMAGE:-python}" \
+	--build-arg DOCS_PYTHON_TAG="$${DOCS_PYTHON_TAG:-3.15.3-slim-trixie@sha256:3d798c82cc312c95993cb79b1b22b02c838fc5fa6f43beb5cffe75d067cadc4e}" \
 	--build-arg NGINX_UNPRIVILEGED_IMAGE="$${NGINX_UNPRIVILEGED_IMAGE}" \
 	--build-arg NGINX_UNPRIVILEGED_TAG="$${NGINX_UNPRIVILEGED_TAG}"
 
@@ -251,8 +251,8 @@ $(CLEAN_ARTIFACTS):
 #   $(BUILD_DEPENDS) - Ensure Docker and Docker Compose are installed.
 #
 $(DOCS_SERVE): $(BUILD_DEPENDS)
-	@echo "\nStarting the authoring server on port $(MKDOCS_AUTHOR_PORT). 📚"
-	MKDOCS_AUTHOR_PORT=$(MKDOCS_AUTHOR_PORT) \
+	@echo "\nStarting the authoring server on port $(DOCS_AUTHOR_PORT). 📚"
+	DOCS_AUTHOR_PORT=$(DOCS_AUTHOR_PORT) \
 		$(DOCKER_COMPOSE) $(COMPOSE_AUTHOR_OPTIONS) run \
 		$(COMPOSE_AUTHOR_RUN_OPTIONS) \
 		$(AUTHORING_SERVICE)

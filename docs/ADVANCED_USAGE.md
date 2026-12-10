@@ -10,13 +10,13 @@ Use this page to build or host Plundarrpedia and review its publication model. F
 
 ## Authoring routes
 
-`make docs-serve` starts the Docker-based live preview at <http://localhost:8000>, using `example.env` if no local `.env` exists. Use `make docs-serve MKDOCS_AUTHOR_PORT=8001` for a port conflict.
+`make docs-serve` starts the Docker-based live preview at <http://localhost:8000>, using `example.env` if no local `.env` exists. Use `make docs-serve DOCS_AUTHOR_PORT=8001` for a port conflict.
 
 For other build/runtime targets, create `.env` from `example.env` only if absent and review host-specific values. Keep existing assignments. `make docs` exports a strict build to `site/`; `make clean-artifacts` deletes that generated directory, so inspect any `SITE_OUTPUT_PATH` override first. Edit sources, not generated HTML.
 
-## Material features
+## Zensical features { #material-features }
 
-Use tabs for real alternatives and cards for route choices. Keep required steps and warnings visible. Confirm custom syntax renders under `mkdocs.yml`; shared GitHub Markdown has fewer supported features. Diagrams need an equivalent explanation and must fit narrow screens.
+Use tabs for real alternatives and cards for route choices. Keep required steps and warnings visible. Confirm custom syntax renders under `zensical.toml`; shared GitHub Markdown has fewer supported features. Diagrams need an equivalent explanation and must fit narrow screens.
 
 ## Production image builds
 
@@ -26,7 +26,7 @@ Build the checkout after preparing `.env`:
 make build
 ```
 
-The image serves static files on port `8080` through unprivileged Nginx. It supports amd64, arm64, and arm/v7. Validate all published platforms when image inputs change:
+The image serves static files on port `8080` through unprivileged Nginx. Published images support amd64, arm64, and arm/v7. Use an amd64 or arm64 builder for local builds and Docker authoring because those platforms have native Zensical wheels. Validate all published platforms when image inputs change:
 
 ```sh
 make build-platforms
@@ -43,6 +43,8 @@ This Buildx target is cache-only by default, not publication. The [published-ima
 
 Applicable `main` changes publish `edge` and `sha-<commit>`. Stable annotated semantic-version tags publish the exact version, `latest`, and a SHA tag; prereleases omit `latest`. Tags must reference a commit already on `main` and must never be moved or reused. Manual image publication is restricted to `main`.
 
+Git history supplies page author credits and revision dates for published builds. Local Docker preview and export use only public site sources and omit those details.
+
 Workflows have source-path filters. A merge alone does not prove both publication lanes ran. Check the relevant workflow results before announcing an update. Image publication includes Trivy scanning, SBOM/provenance, and a manifest-bound build attestation.
 
 ## Build notifications
@@ -51,7 +53,7 @@ Maintainers can configure optional Discord publication notices. The [notificatio
 
 ## Pinned build inputs
 
-Actions use immutable SHAs and container bases use version/digest pairs. Renovate proposes updates. `requirements.txt` pins the top-level Material version; transitive Python dependencies are not fully locked or hash-verified.
+Actions use immutable SHAs and container bases use version/digest pairs. Renovate proposes updates. `requirements.txt` pins the Zensical engine and UI versions; transitive Python dependencies are not fully locked or hash-verified.
 
 For dependency changes, verify matching version comments, strict site/lint checks, read-only/unprivileged runtime behavior, and the affected published architectures.
 
