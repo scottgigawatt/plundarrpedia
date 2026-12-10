@@ -10,7 +10,7 @@
 
 The production image uses a multi-stage build:
 
-1. Material for MkDocs builds the static site with `--strict`.
+1. Zensical builds the static site in strict mode on the builder architecture.
 2. An unprivileged Nginx runtime serves only the generated output on port 8080.
 
 The runtime is read-only compatible, drops Linux capabilities in Compose, runs as the unprivileged user supplied by the base image, and contains no Python toolchain or wiki source files.

@@ -2,17 +2,17 @@
 
 ## Purpose and repository map
 
-Plundarrpedia is a public, task-oriented wiki for self-hosted media deployment, configuration generation, and associated presets. Material for MkDocs renders the source for GitHub Pages and a production container image.
+Plundarrpedia is a public, task-oriented wiki for self-hosted media deployment, configuration generation, and associated presets. Zensical renders the source for GitHub Pages and a production container image.
 
 | Path | Responsibility |
 | --- | --- |
 | `docs/` | Public Markdown pages, front matter, and visual assets. |
-| `mkdocs.yml` | Explicit navigation, theme features, and Markdown extensions. |
-| `overrides/` | Material theme templates. |
+| `zensical.toml` | Explicit navigation, theme features, and Markdown extensions. |
+| `overrides/` | Zensical Modern theme templates. |
 | `docker/` | Multi-stage image build and production Nginx configuration. |
 | `docker-compose.yml`, `example.env` | Production, authoring, and site-export services and public defaults. |
 | `Makefile` | Local build, preview, validation, and runtime operations. |
-| `requirements.txt` | Exact top-level Material dependency, shared by container and Pages builds. |
+| `requirements.txt` | Exact top-level Zensical dependencies, shared by container and Pages builds. |
 | `.github/`, `.pre-commit-config.yaml`, `.markdownlint-cli2.yaml` | Automation and repository checks. |
 
 This guide applies throughout the repository. Before editing, inspect any applicable nested `AGENTS.md` and relevant `.agents/skills/` instructions if present; narrower guidance governs its subtree. Read the local [contribution guide](docs/CONTRIBUTING.md), [security policy](docs/SECURITY.md), and [PR template](.github/PULL_REQUEST_TEMPLATE.md) for context. This file contains the core agent rules without requiring guidance from another repository. Report contradictions in linked guidance rather than silently changing unrelated files.
@@ -28,7 +28,7 @@ This guide applies throughout the repository. Before editing, inspect any applic
 
 - Edit Markdown, configuration, templates, and assets at their source. Do not hand-edit or commit generated `site/` HTML, local `.env`, caches, logs, or build artifacts.
 - Preserve YAML front matter and navigation paths when moving or renaming pages. Update affected links and anchors together; retain compatibility routes when readers depend on them.
-- Keep the production runtime distinct from authoring: production serves generated files with unprivileged Nginx on port `8080`; MkDocs live reload belongs to the opt-in authoring service. The runtime contains neither the Python toolchain nor wiki sources.
+- Keep the production runtime distinct from authoring: production serves generated files with unprivileged Nginx on port `8080`; Zensical live reload belongs to the opt-in authoring service. The runtime contains neither the Python toolchain nor wiki sources.
 - Preserve the read-only runtime, dropped Linux capabilities, no-new-privileges setting, writable `/tmp`, health endpoint, and complete OCI metadata when relevant changes are authorized.
 - Keep `linux/amd64`, `linux/arm64`, and `linux/arm/v7` support. Surface any base-image limitation for review rather than silently dropping a platform.
 - Never commit credentials, tokens, webhook URLs, live WireGuard keys or `wg0.conf`, private hostnames, identifying local paths, real deployment addresses, or unsanitized logs/screenshots. Use obvious placeholders and reserved examples such as `replace-me` and `192.0.2.10`.
@@ -70,12 +70,12 @@ Apply [GitHub's documentation style guide](https://docs.github.com/en/contributi
 - Preserve existing badge and community blocks intact. Put the project H1 and a short purpose statement before the block; keep useful technical prose ahead of decorative commentary.
 
 - Lead with the reader's task, action, or conclusion. Use active voice and second person in procedures, put conditions before instructions, and keep one main idea per sentence or paragraph. Write concise sentence-case headings with searchable nouns and active verbs and a clear H1/H2/H3 hierarchy; use one H1 per page and do not skip heading levels.
-- Public pages in `docs/` require YAML front matter with a useful `title`, `description`, and suitable `icon`. Keep navigation labels concise and maintain the explicit `mkdocs.yml` hierarchy.
+- Public pages in `docs/` require YAML front matter with a useful `title`, `description`, and suitable `icon`. Keep navigation labels concise and maintain the explicit `zensical.toml` hierarchy.
 - Keep ordinary prose paragraphs on one physical source line with editor wrapping. Preserve semantic blank lines and the indentation required by lists, tables, tabs, and admonitions. Surround block elements with blank lines.
 - Use numbered lists for ordered procedures, checklists for preflight validation, bullets for parallel points, and readable tables only for genuine comparisons. Keep callouts sparse and direct; never hide destructive-operation warnings in collapsible content.
 - Use descriptive relative links for local pages and assets, with valid case-sensitive paths and actual heading anchors. Check inbound links when headings change. Use precise authoritative evidence for product claims, verifying the relevant version and configuration rather than copying assumptions or entire READMEs.
-- Choose native syntax for the renderer. Repository-facing Markdown uses GitHub-flavored Markdown. The wiki uses the Material extensions configured in `mkdocs.yml`; preserve needed tabs, card grids, attributes, Material's three-space card-list markers, and nested tab/code/fence indentation rather than forcing GitHub-only syntax onto them.
-- For alerts shared by GitHub and the wiki, use native `> [!NOTE]` for useful context, `> [!TIP]` for advice that makes a task easier, `> [!IMPORTANT]` for information required for success, `> [!WARNING]` for immediate attention needed to avoid a problem, and `> [!CAUTION]` for risks or destructive outcomes. The configured `pymdownx.quotes` extension converts them to Material admonitions. Do not use custom alert titles or MkDocs-only `!!!` alerts. Verify both renderers when changing alert syntax or rendering.
+- Choose native syntax for the renderer. Repository-facing Markdown uses GitHub-flavored Markdown. The wiki uses the Markdown extensions configured in `zensical.toml`; preserve needed tabs, card grids, attributes, three-space card-list markers, and nested tab/code/fence indentation rather than forcing GitHub-only syntax onto them.
+- For alerts shared by GitHub and the wiki, use native `> [!NOTE]` for useful context, `> [!TIP]` for advice that makes a task easier, `> [!IMPORTANT]` for information required for success, `> [!WARNING]` for immediate attention needed to avoid a problem, and `> [!CAUTION]` for risks or destructive outcomes. The configured `pymdownx.quotes` extension converts them to site admonitions. Do not use custom alert titles or site-only `!!!` alerts. Verify both renderers when changing alert syntax or rendering.
 - Use one or two alerts per page where possible. Do not place alerts consecutively, nest them inside other elements, wrap routine commands in them, or hide risks in collapsible content. Keep the first quoted prose line directly below the marker; use blank quoted lines only between paragraphs or to delimit lists or fenced code. State the required action or risk literally and directly; keep nautical humor outside the alert.
 - Label fenced code with its actual language: `sh` for copyable commands, `console` for output/transcripts, and formats such as `yaml`, `ini`, or `text` for configuration. Omit shell prompt characters and prose comments from command blocks. Use safe, secret-free placeholders and make commands copyable from the stated working directory.
 - State prerequisites, required tools, platform/version assumptions, expected results, and validation steps before a procedure. Warn before destructive operations and explain their scope, backups, and recovery. Distinguish build/preview commands from runtime-changing commands.
@@ -88,7 +88,7 @@ Apply [GitHub's documentation style guide](https://docs.github.com/en/contributi
 - Read the target before running it. Bare `make` currently builds the production image through `all: build`; it is not a harmless help command. Use `make help` to list targets.
 - Make checks Docker Compose availability while parsing, even for `help`, `markdown`, `lint`, and `clean`. Docker and Compose must be installed; image and site builds also need a working daemon and may pull dependencies.
 - Build, site, config, and runtime targets require `.env`; copy `example.env` only when `.env` is absent, and use public defaults for validation. `make docs-serve` can fall back to `example.env`. Never overwrite an existing deployment environment.
-- `make docs-serve` runs live reload on host port `8000` by default. `make docs-serve MKDOCS_AUTHOR_PORT=8001` avoids a local port conflict. `make docs` exports a strict build to `site/`; it does not start the production server.
+- `make docs-serve` runs live reload on host port `8000` by default. `make docs-serve DOCS_AUTHOR_PORT=8001` avoids a local port conflict. `make docs` exports a strict build to `site/`; it does not start the production server.
 - `make clean-artifacts` deletes the configured generated site directory. Inspect `SITE_OUTPUT_PATH` before using it; existing guards reject some unsafe paths, but they are not a reason to trust arbitrary overrides or shell input.
 - `make run`/`up` builds and starts/recreates the production stack; `start`, `stop`, and `down` change container state. These are operational actions, not ordinary lint checks. Avoid them during documentation-only validation.
 - For authorized Make changes, preserve `.PHONY` declarations, real prerequisites, quoted paths, failure propagation, safe cleanup checks, and separation of validation from runtime operations. Do not introduce implicit destructive or credentialed actions into default/check targets.
@@ -98,7 +98,7 @@ Apply [GitHub's documentation style guide](https://docs.github.com/en/contributi
 ## Dependencies and automation
 
 - Keep Actions pinned to full commit SHAs and container bases to reviewed version/digest pairs; keep related defaults consistent when dependency changes are authorized. Let Renovate propose updates and review their compatibility and validation.
-- Describe reproducibility honestly: `requirements.txt` pins the top-level Material version, but transitive Python dependencies are not fully locked or hash-verified; hook revisions use version tags, and runtime Alpine upgrades can resolve newer packages. Do not describe the whole toolchain as immutable or silently rewrite its locking policy in an unrelated task.
+- Describe reproducibility honestly: `requirements.txt` pins the Zensical engine and UI versions, but transitive Python dependencies are not fully locked or hash-verified; hook revisions use version tags, and runtime Alpine upgrades can resolve newer packages. Do not describe the whole toolchain as immutable or silently rewrite its locking policy in an unrelated task.
 - Keep default workflow permissions read-only and grant only the minimum additional job permissions needed. Avoid retained checkout credentials, untrusted interpolation into shell code, and exposing secrets to untrusted PR code.
 - Preserve Trivy scanning, SBOM, provenance, and image attestations for published images. Do not bypass failing checks or change security settings to make a PR pass.
 - Publishing is separate from validation: current workflows publish `edge`/commit-SHA tags for applicable `main` builds and version-derived tags for releases; stable versions update `latest`, prereleases do not. Pages and image workflows have source-path filters, so an arbitrary guidance-only merge does not imply publication. Existing mutable consumer tags are not immutable pins.
@@ -121,7 +121,7 @@ With installed dependencies or cached hook environments, Markdown and static che
 As used in CI, a strict site build can also run from the repository root in an isolated Python environment with the dependencies from `requirements.txt` installed:
 
 ```sh
-mkdocs build --strict
+zensical build --clean
 ```
 
 This validates the configured source site, not the production Nginx image or all three architectures. The root `AGENTS.md` is outside `docs/` and is checked by Markdown lint rather than rendered as a wiki page. Do not claim a render review for files the site does not include. `make build-platforms` is a cache-only Buildx validation by default, not an image publication command.

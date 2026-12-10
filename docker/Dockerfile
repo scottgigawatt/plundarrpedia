@@ -10,8 +10,8 @@
 #
 # Default build-stage image and tag that can be overridden using build args.
 #
-ARG MKDOCS_MATERIAL_IMAGE=squidfunk/mkdocs-material
-ARG MKDOCS_MATERIAL_TAG=9.8.2@sha256:fd13d78a4b1da637405c0336c9f0a4e0594b59271df106bd9cd64cae56cd1f38
+ARG DOCS_PYTHON_IMAGE=python
+ARG DOCS_PYTHON_TAG=3.15.3-slim-trixie@sha256:3d798c82cc312c95993cb79b1b22b02c838fc5fa6f43beb5cffe75d067cadc4e
 
 #
 # Default runtime image and tag that can be overridden using build args.
@@ -20,20 +20,38 @@ ARG NGINX_UNPRIVILEGED_IMAGE=nginxinc/nginx-unprivileged
 ARG NGINX_UNPRIVILEGED_TAG=1.31.7-alpine3.24@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
 
 #
-# Use the specified MkDocs Material image as the shared documentation toolchain.
+# Zensical runs on the builder architecture. The static output works on each
+# target architecture, including ARMv7, which has no native Zensical wheel.
 #
-FROM ${MKDOCS_MATERIAL_IMAGE}:${MKDOCS_MATERIAL_TAG} AS toolchain
+FROM --platform=$BUILDPLATFORM ${DOCS_PYTHON_IMAGE}:${DOCS_PYTHON_TAG} AS toolchain
 
 #
-# Set the MkDocs project working directory.
+# Set the Zensical project working directory.
 #
 WORKDIR /docs
 
 #
-# Install the exact Python dependencies used by local and Pages builds.
+# Install Git for published page metadata and the pinned Python toolchain.
+# Use the current Debian security update for Git in the builder only.
 #
 COPY requirements.txt ./requirements.txt
-RUN pip install --no-cache-dir --requirement requirements.txt
+# hadolint ignore=DL3008
+RUN apt-get update && \
+    apt-get install --no-install-recommends --yes git && \
+    rm -rf /var/lib/apt/lists/* && \
+    pip install --no-cache-dir --only-binary=:all: --requirement requirements.txt
+
+#
+# Git history from the build context is trusted public repository metadata.
+#
+RUN git config --system --add safe.directory /docs
+COPY docker/zensical-entrypoint.sh /usr/local/bin/zensical-entrypoint
+
+#
+# Provide an empty Git history context for builds from source archives. CI
+# replaces this stage with full, credential-free checkout metadata.
+#
+FROM scratch AS git-history
 
 #
 # Extend the shared toolchain with the source files needed for a production
@@ -45,21 +63,22 @@ FROM toolchain AS build
 # Copy only the configuration, public content, and theme overrides needed to
 # render the production site.
 #
-COPY mkdocs.yml ./mkdocs.yml
+COPY zensical.toml ./zensical.toml
 COPY docs ./docs
 COPY overrides ./overrides
 
 #
-# Build in strict mode so invalid navigation and documentation warnings fail.
+# Build in strict mode. The optional read-only Git history is available only
+# during this command so it never enters a build layer or the final image.
 #
-RUN mkdocs build --strict --site-dir /tmp/site
+RUN --mount=type=bind,from=git-history,target=/docs/.git zensical-entrypoint build --clean
 
 #
 # Expose the generated site as a standalone BuildKit output target.
 #
 FROM scratch AS site
 
-COPY --from=build /tmp/site /
+COPY --from=build /docs/site /
 
 #
 # Use the specified unprivileged Nginx image for the production runtime.
@@ -120,7 +139,7 @@ RUN apk del --no-cache \
 # Copy the hardened server configuration and generated static site.
 #
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /tmp/site /usr/share/nginx/html
+COPY --from=build /docs/site /usr/share/nginx/html
 
 #
 # Document the unprivileged HTTP port used by the Nginx runtime.

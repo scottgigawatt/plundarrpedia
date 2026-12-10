@@ -3,7 +3,8 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 #
-# requirements.txt: Exact Python dependency shared by local and Pages builds.
+# requirements.txt: Exact Python documentation dependencies shared by local and Pages builds.
 #
 
-mkdocs-material==9.8.2
+zensical==0.1.6
+zensical-ui==0.0.45

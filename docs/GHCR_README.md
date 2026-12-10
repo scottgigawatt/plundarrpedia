@@ -6,7 +6,7 @@ icon: material/docker
 
 # Host Plundarrpedia
 
-Plundarrpedia is a task-oriented field guide for Plundarr, Privateerr, Plex utilities, and practical self-hosted media automation. The container serves the complete Material for MkDocs site from an unprivileged Nginx runtime.
+Plundarrpedia is a task-oriented field guide for Plundarr, Privateerr, Plex utilities, and practical self-hosted media automation. The container serves the complete Zensical site from an unprivileged Nginx runtime.
 
 ## Choose an image
 

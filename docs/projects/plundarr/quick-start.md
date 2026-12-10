@@ -16,7 +16,7 @@ The default preset includes automation and download services, a dashboard, and e
 
 Watchtower is selected by default and can update eligible containers across this Docker host, including other projects. Run only one persistent Watchtower per host. Deselect it in the picker if you already use one or prefer manual updates; [review its update policy](../presets/watchtower.md#run-the-persistent-preset) before launch.
 
-![Maraudarr's interactive service picker generates the default Plundarr project](https://raw.githubusercontent.com/scottgigawatt/plundarr/main/docs/assets/maraudarr-demo.gif)
+![Maraudarr's interactive service picker generates the default Plundarr project](https://raw.githubusercontent.com/scottgigawatt/plundarr/main/docs/assets/maraudarr-demo.gif){ .on-glb }
 
 🔎 [View the full-size demo](https://raw.githubusercontent.com/scottgigawatt/plundarr/main/docs/assets/maraudarr-demo.gif).
 

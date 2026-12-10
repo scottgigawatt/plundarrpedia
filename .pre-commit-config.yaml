@@ -34,7 +34,6 @@ repos:
       - id: check-added-large-files
       - id: check-merge-conflict
       - id: check-yaml
-        exclude: ^mkdocs\.yml$
       - id: end-of-file-fixer
       - id: trailing-whitespace
         args: ["--markdown-linebreak-ext=md"]
@@ -55,7 +54,6 @@ repos:
     rev: v1.38.0
     hooks:
       - id: yamllint
-        exclude: ^mkdocs\.yml$
         args:
           - "--strict"
           - "-d"
