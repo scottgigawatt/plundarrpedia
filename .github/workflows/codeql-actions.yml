@@ -6,7 +6,7 @@
 # codeql-actions.yml: Analyze Plundarrpedia's GitHub Actions source.
 #
 
-name: "Interrogate the Actions Rigging 🔎🏴‍☠️"
+name: "Analyze code with CodeQL"
 
 #
 # Inspect every change entering main, every resulting main commit, and any
@@ -42,12 +42,12 @@ jobs:
       # Check out without retaining credentials before CodeQL inspects the
       # repository's workflow definitions.
       #
-      - name: "Grab the Treasure Map 🗺️"
+      - name: "Check out source"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
           persist-credentials: false
 
-      - name: "Wake the CodeQL Kraken 🐙"
+      - name: "Initialize CodeQL"
         uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3  # v4
         with:
           languages: actions
@@ -56,7 +56,7 @@ jobs:
       # Analyze the initialized Actions database and keep its findings in
       # a dedicated code-scanning category.
       #
-      - name: "Read the Cursed Scrolls 📜"
+      - name: "Publish CodeQL analysis"
         uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3  # v4
         with:
           category: "/language:actions"

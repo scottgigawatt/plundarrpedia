@@ -19,10 +19,10 @@ x-disable-watchtower-updates: &disable-watchtower-updates  # Disable unattended 
 # Setup default healthcheck timing settings.
 #
 x-default-healthcheck-settings: &default-healthcheck-settings  # YAML anchor for healthcheck settings
-  interval: ${DEFAULT_HEALTHCHECK_INTERVAL:-30s}                    # Run the check at this interval
-  timeout: ${DEFAULT_HEALTHCHECK_TIMEOUT:-5s}                      # Fail if it exceeds this duration
-  start_period: ${DEFAULT_HEALTHCHECK_START_PERIOD:-10s}            # Grace period before checks start
-  retries: ${DEFAULT_HEALTHCHECK_RETRIES:-3}                      # Mark as unhealthy after failures
+  interval: ${DEFAULT_HEALTHCHECK_INTERVAL:-30s}               # Run the check at this interval
+  timeout: ${DEFAULT_HEALTHCHECK_TIMEOUT:-5s}                  # Fail if it exceeds this duration
+  start_period: ${DEFAULT_HEALTHCHECK_START_PERIOD:-10s}       # Grace period before checks start
+  retries: ${DEFAULT_HEALTHCHECK_RETRIES:-3}                   # Mark as unhealthy after failures
 
 #
 # Setup default container log rotation settings.
@@ -43,11 +43,13 @@ services:
   # Configure the 'plundarrpedia' service to serve the generated static site.
   #
   plundarrpedia:
-    # Published image and container information
+    # Pull the published image from the configured channel
     image: ${PLUNDARRPEDIA_IMAGE_REF:-ghcr.io/scottgigawatt/plundarrpedia}:${PLUNDARRPEDIA_TAG:-latest}  # Published GHCR image
-    restart: unless-stopped                                 # Restart after host reboots unless stopped
-    hostname: plundarrpedia                                 # Set the hostname inside the container
-    read_only: true                                         # Prevent writes to the container filesystem
+
+    # Keep the static runtime available without allowing filesystem writes
+    restart: unless-stopped  # Restart after host reboots unless stopped
+    hostname: plundarrpedia  # Set the hostname inside the container
+    read_only: true          # Prevent writes to the container filesystem
 
     # Drop privileges that are unnecessary for a static web server
     security_opt:
@@ -64,7 +66,7 @@ services:
       - "${PLUNDARRPEDIA_HOST_PORT:-8000}:8080"  # Configurable host port to the image's fixed HTTP port
 
     # Bound the resources used by the static site container
-    mem_limit: ${PLUNDARRPEDIA_MEM_LIMIT:-256m}    # Maximum container memory
+    mem_limit: ${PLUNDARRPEDIA_MEM_LIMIT:-256m}   # Maximum container memory
     cpu_shares: ${PLUNDARRPEDIA_CPU_SHARES:-512}  # Relative CPU scheduling weight
 
     # Apply update and log handling policies
