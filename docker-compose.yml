@@ -33,6 +33,9 @@ x-default-logging: &default-logging  # YAML anchor for logging settings
     max-file: "3"                    # Keep three rotated log files
     max-size: 10m                    # Rotate each file after ten megabytes
 
+#
+# Define the project name.
+#
 name: ${COMPOSE_PROJECT_NAME}
 
 #
@@ -51,9 +54,11 @@ services:
     hostname: plundarrpedia  # Set the hostname inside the container
     read_only: true          # Prevent writes to the container filesystem
 
-    # Drop privileges that are unnecessary for a static web server
+    # Prevent the container from acquiring additional privileges
     security_opt:
       - no-new-privileges:true  # Prevent processes from gaining new privileges
+
+    # Drop all Linux capabilities from the static runtime
     cap_drop:
       - ALL  # Remove every Linux capability from the runtime
 
@@ -69,9 +74,11 @@ services:
     mem_limit: ${PLUNDARRPEDIA_MEM_LIMIT}    # Maximum container memory
     cpu_shares: ${PLUNDARRPEDIA_CPU_SHARES}  # Relative CPU scheduling weight
 
-    # Apply update and log handling policies
+    # Require intentional image updates
     labels: *disable-watchtower-updates  # Update the documentation image intentionally
-    logging: *default-logging            # Rotate the container's access and error logs
+
+    # Rotate container logs to limit disk usage
+    logging: *default-logging  # Rotate the container's access and error logs
 
     # Verify that the static web server responds from inside the container
     healthcheck:
