@@ -25,6 +25,7 @@ x-wiki-build: &wiki-build
 #
 x-wiki-tools: &wiki-tools
   image: plundarrpedia:tools
+  pull_policy: build  # Authoring tools are built from this checkout
   build:
     <<: *wiki-build
     target: toolchain

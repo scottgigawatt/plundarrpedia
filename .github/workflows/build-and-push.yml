@@ -217,6 +217,7 @@ jobs:
           images: ${{ env.PLUNDARRPEDIA_IMAGE_REF }}
           labels: |
             org.opencontainers.image.description=${{ steps.read-plundarrpedia.outputs.description }}
+            org.opencontainers.image.revision=${{ steps.source.outputs.revision }}
           flavor: |
             latest=auto
           tags: |
