@@ -19,10 +19,10 @@ x-disable-watchtower-updates: &disable-watchtower-updates  # Disable unattended 
 # Setup default healthcheck timing settings.
 #
 x-default-healthcheck-settings: &default-healthcheck-settings  # YAML anchor for healthcheck settings
-  interval: ${DEFAULT_HEALTHCHECK_INTERVAL:-30s}               # Run the check at this interval
-  timeout: ${DEFAULT_HEALTHCHECK_TIMEOUT:-5s}                  # Fail if it exceeds this duration
-  start_period: ${DEFAULT_HEALTHCHECK_START_PERIOD:-10s}       # Grace period before checks start
-  retries: ${DEFAULT_HEALTHCHECK_RETRIES:-3}                   # Mark as unhealthy after failures
+  interval: ${DEFAULT_HEALTHCHECK_INTERVAL:?see example.env}          # Run the check at this interval
+  timeout: ${DEFAULT_HEALTHCHECK_TIMEOUT:?see example.env}            # Fail if it exceeds this duration
+  start_period: ${DEFAULT_HEALTHCHECK_START_PERIOD:?see example.env}  # Grace period before checks start
+  retries: ${DEFAULT_HEALTHCHECK_RETRIES:?see example.env}            # Mark as unhealthy after failures
 
 #
 # Setup default container log rotation settings.
@@ -33,7 +33,7 @@ x-default-logging: &default-logging  # YAML anchor for logging settings
     max-file: "3"                    # Keep three rotated log files
     max-size: 10m                    # Rotate each file after ten megabytes
 
-name: ${COMPOSE_PROJECT_NAME:-plundarrpedia}
+name: ${COMPOSE_PROJECT_NAME:?see example.env}
 
 #
 # Define the services section.
@@ -44,7 +44,7 @@ services:
   #
   plundarrpedia:
     # Pull the published image from the configured channel
-    image: ${PLUNDARRPEDIA_IMAGE_REF:-ghcr.io/scottgigawatt/plundarrpedia}:${PLUNDARRPEDIA_TAG:-latest}  # Published GHCR image
+    image: ${PLUNDARRPEDIA_IMAGE_REF:?see example.env}:${PLUNDARRPEDIA_TAG:?see example.env}  # Published GHCR image
 
     # Keep the static runtime available without allowing filesystem writes
     restart: unless-stopped  # Restart after host reboots unless stopped
@@ -63,11 +63,11 @@ services:
 
     # Publish the internal unprivileged web server port
     ports:
-      - "${PLUNDARRPEDIA_HOST_PORT:-8000}:8080"  # Configurable host port to the image's fixed HTTP port
+      - "${PLUNDARRPEDIA_HOST_PORT:?see example.env}:8080"  # Configurable host port to the image's fixed HTTP port
 
     # Bound the resources used by the static site container
-    mem_limit: ${PLUNDARRPEDIA_MEM_LIMIT:-256m}   # Maximum container memory
-    cpu_shares: ${PLUNDARRPEDIA_CPU_SHARES:-512}  # Relative CPU scheduling weight
+    mem_limit: ${PLUNDARRPEDIA_MEM_LIMIT:?see example.env}    # Maximum container memory
+    cpu_shares: ${PLUNDARRPEDIA_CPU_SHARES:?see example.env}  # Relative CPU scheduling weight
 
     # Apply update and log handling policies
     labels: *disable-watchtower-updates  # Update the documentation image intentionally
