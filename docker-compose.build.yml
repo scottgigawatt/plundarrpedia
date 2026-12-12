@@ -10,15 +10,15 @@
 # Use one set of build inputs for the local runtime and the documentation tools.
 #
 x-wiki-build: &wiki-build
-  context: ${DOCKER_BUILD_CONTEXT:?see example.env}
-  dockerfile: ${DOCKERFILE:?see example.env}
+  context: ${DOCKER_BUILD_CONTEXT}
+  dockerfile: ${DOCKERFILE}
   args:
-    DOCS_PYTHON_IMAGE: ${DOCS_PYTHON_IMAGE:?see example.env}
-    DOCS_PYTHON_TAG: ${DOCS_PYTHON_TAG:?see example.env}
-    ALPINE_TAG: ${ALPINE_TAG:?see example.env}
-    IMAGE_CREATED: ${IMAGE_CREATED:?see example.env}
-    IMAGE_REVISION: ${IMAGE_REVISION:?see example.env}
-    IMAGE_VERSION: ${IMAGE_VERSION:?see example.env}
+    DOCS_PYTHON_IMAGE: ${DOCS_PYTHON_IMAGE}
+    DOCS_PYTHON_TAG: ${DOCS_PYTHON_TAG}
+    ALPINE_TAG: ${ALPINE_TAG}
+    IMAGE_CREATED: ${IMAGE_CREATED}
+    IMAGE_REVISION: ${IMAGE_REVISION}
+    IMAGE_VERSION: ${IMAGE_VERSION}
 
 #
 # Bind only public source files for the optional authoring and export tools.
@@ -38,9 +38,9 @@ x-wiki-tools: &wiki-tools
   cap_drop:
     - ALL  # Zensical does not need Linux capabilities
   volumes:
-    - ${HOST_WIKI_PATH:?see example.env}/docs:/docs/docs:ro
-    - ${HOST_WIKI_PATH:?see example.env}/overrides:/docs/overrides:ro
-    - ${HOST_WIKI_PATH:?see example.env}/zensical.toml:/docs/zensical.toml:ro
+    - ${HOST_WIKI_PATH}/docs:/docs/docs:ro
+    - ${HOST_WIKI_PATH}/overrides:/docs/overrides:ro
+    - ${HOST_WIKI_PATH}/zensical.toml:/docs/zensical.toml:ro
 
 services:
   #
@@ -76,7 +76,7 @@ services:
 
     # Publish the configurable authoring port
     ports:
-      - "${DOCS_AUTHOR_PORT:?see example.env}:8000"  # Map the host port to Zensical
+      - "${DOCS_AUTHOR_PORT}:8000"  # Map the host port to Zensical
 
   #
   # Configure the 'site' service to export a strict static-site build.
@@ -96,11 +96,11 @@ services:
 
     # Mount only public inputs and the writable build output
     volumes:
-      - ${HOST_WIKI_PATH:?see example.env}/docs:/docs/docs:ro
-      - ${HOST_WIKI_PATH:?see example.env}/overrides:/docs/overrides:ro
-      - ${HOST_WIKI_PATH:?see example.env}/zensical.toml:/docs/zensical.toml:ro
-      - type: bind                                    # Export generated files to the Docker host
-        source: ${SITE_OUTPUT_PATH:?see example.env}  # Use the configurable output directory
-        target: /export                               # Publish only validated generated files
+      - ${HOST_WIKI_PATH}/docs:/docs/docs:ro
+      - ${HOST_WIKI_PATH}/overrides:/docs/overrides:ro
+      - ${HOST_WIKI_PATH}/zensical.toml:/docs/zensical.toml:ro
+      - type: bind                   # Export generated files to the Docker host
+        source: ${SITE_OUTPUT_PATH}  # Use the configurable output directory
+        target: /export              # Publish only validated generated files
         bind:
           create_host_path: true  # Create the output directory when it is absent
