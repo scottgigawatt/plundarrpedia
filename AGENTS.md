@@ -10,9 +10,9 @@ Plundarrpedia is a public, task-oriented wiki for self-hosted media deployment, 
 | `zensical.toml` | Explicit navigation, theme features, and Markdown extensions. |
 | `overrides/` | Zensical Modern theme templates. |
 | `docker/` | Multi-stage image build and production Nginx configuration. |
-| `docker-compose.yml`, `example.env` | Production, authoring, and site-export services and public defaults. |
+| `docker-compose.yml`, `docker-compose.build.yml`, `example.env` | Production, authoring, and site-export services and public defaults. |
 | `Makefile` | Local build, preview, validation, and runtime operations. |
-| `requirements.txt` | Exact top-level Zensical dependencies, shared by container and Pages builds. |
+| `requirements.txt` | Hash-verified Zensical dependencies shared by container and Pages builds. |
 | `.github/`, `.pre-commit-config.yaml`, `.markdownlint-cli2.yaml` | Automation and repository checks. |
 
 This guide applies throughout the repository. Before editing, inspect any applicable nested `AGENTS.md` and relevant `.agents/skills/` instructions if present; narrower guidance governs its subtree. Read the local [contribution guide](docs/CONTRIBUTING.md), [security policy](docs/SECURITY.md), and [PR template](.github/PULL_REQUEST_TEMPLATE.md) for context. This file contains the core agent rules without requiring guidance from another repository. Report contradictions in linked guidance rather than silently changing unrelated files.
@@ -85,12 +85,12 @@ Apply [GitHub's documentation style guide](https://docs.github.com/en/contributi
 
 ## Make and local operations
 
-- Read the target before running it. Bare `make` currently builds the production image through `all: build`; it is not a harmless help command. Use `make help` to list targets.
+- Read the target before running it. Bare `make` and `make help` list targets. `make build` creates a separate local image through the build overlay.
 - Make checks Docker Compose availability while parsing, even for `help`, `markdown`, `lint`, and `clean`. Docker and Compose must be installed; image and site builds also need a working daemon and may pull dependencies.
 - Build, site, config, and runtime targets require `.env`; copy `example.env` only when `.env` is absent, and use public defaults for validation. `make docs-serve` can fall back to `example.env`. Never overwrite an existing deployment environment.
 - `make docs-serve` runs live reload on host port `8000` by default. `make docs-serve DOCS_AUTHOR_PORT=8001` avoids a local port conflict. `make docs` exports a strict build to `site/`; it does not start the production server.
-- `make clean-artifacts` deletes the configured generated site directory. Inspect `SITE_OUTPUT_PATH` before using it; existing guards reject some unsafe paths, but they are not a reason to trust arbitrary overrides or shell input.
-- `make run`/`up` builds and starts/recreates the production stack; `start`, `stop`, and `down` change container state. These are operational actions, not ordinary lint checks. Avoid them during documentation-only validation.
+- `make clean-artifacts` deletes only files listed in the configured site's export manifest. Inspect `SITE_OUTPUT_PATH` before using it; unknown files inside the export are preserved.
+- `make run`/`up` pulls and starts the published runtime; `make up-build` starts the local build; `start`, `stop`, and `down` change container state. These are operational actions, not ordinary lint checks. Avoid them during documentation-only validation.
 - For authorized Make changes, preserve `.PHONY` declarations, real prerequisites, quoted paths, failure propagation, safe cleanup checks, and separation of validation from runtime operations. Do not introduce implicit destructive or credentialed actions into default/check targets.
 - Preserve Make's framed target-purpose comments in the existing `$(TARGET): Purpose.` form. Where prerequisites exist, retain the `Dependencies:` block with an aligned entry explaining each real prerequisite, enclosed by blank `#` separator lines. Update those explanations when dependencies change; do not replace the blocks with bare target names or invent prerequisites for presentation.
 - Keep variable-driven target names, the `TARGETS`/`.PHONY` grouping, aligned settings, compatibility aliases, and aligned help presentation. Keep target-purpose and prerequisite documentation, actual behavior, aliases, and help output consistent when an authorized change affects them.
@@ -98,10 +98,10 @@ Apply [GitHub's documentation style guide](https://docs.github.com/en/contributi
 ## Dependencies and automation
 
 - Keep Actions pinned to full commit SHAs and container bases to reviewed version/digest pairs; keep related defaults consistent when dependency changes are authorized. Let Renovate propose updates and review their compatibility and validation.
-- Describe reproducibility honestly: `requirements.txt` pins the Zensical engine and UI versions, but transitive Python dependencies are not fully locked or hash-verified; hook revisions use version tags, and runtime Alpine upgrades can resolve newer packages. Do not describe the whole toolchain as immutable or silently rewrite its locking policy in an unrelated task.
+- Describe reproducibility honestly: `requirements.txt` pins and hash-verifies Python dependencies. Hook revisions use version tags, and runtime Alpine upgrades can resolve newer packages. Do not describe the whole toolchain as immutable or silently rewrite its locking policy in an unrelated task.
 - Keep default workflow permissions read-only and grant only the minimum additional job permissions needed. Avoid retained checkout credentials, untrusted interpolation into shell code, and exposing secrets to untrusted PR code.
 - Preserve Trivy scanning, SBOM, provenance, and image attestations for published images. Do not bypass failing checks or change security settings to make a PR pass.
-- Publishing is separate from validation: current workflows publish `edge`/commit-SHA tags for applicable `main` builds and version-derived tags for releases; stable versions update `latest`, prereleases do not. Pages and image workflows have source-path filters, so an arbitrary guidance-only merge does not imply publication. Existing mutable consumer tags are not immutable pins.
+- Publishing is separate from validation: current workflows publish `edge`/commit-SHA tags for applicable `main` builds and version-derived tags for releases. Stable tags publish exact and minor aliases plus `latest`. Pages deploys only the latest published stable release after the exact image is available in GHCR. Existing mutable consumer tags are not immutable pins.
 - If a release is separately authorized, follow the local annotated semantic-version tag policy from a commit already on `main`; never move or reuse published version tags. Wait for applicable Pages, image, scan, provenance, and attestation checks before announcing a release. Updating this guide does not itself authorize a release or workflow dispatch.
 
 ## Validation
