@@ -47,7 +47,7 @@ Plundarrpedia helps you run [Privateerr](https://github.com/scottgigawatt/privat
 
 <p align="center">
   <a href="https://github.com/scottgigawatt/plundarrpedia/actions/workflows/build-and-push.yml"><img src="https://img.shields.io/github/actions/workflow/status/scottgigawatt/plundarrpedia/build-and-push.yml?branch=main&amp;label=Image%20build&amp;style=flat&amp;logo=githubactions&amp;logoColor=white&amp;color=703AB4&amp;labelColor=703AB4" alt="Container build status on main" /></a>
-  <a href="https://github.com/scottgigawatt/plundarrpedia/actions/workflows/pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/scottgigawatt/plundarrpedia/pages.yml?branch=main&amp;label=Docs%20deploy&amp;style=flat&amp;logo=githubactions&amp;logoColor=white&amp;color=8737AF&amp;labelColor=8737AF" alt="GitHub Pages deployment status on main" /></a>
+  <a href="https://github.com/scottgigawatt/plundarrpedia/actions/workflows/pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/scottgigawatt/plundarrpedia/pages.yml?event=release&amp;label=Docs%20deploy&amp;style=flat&amp;logo=githubactions&amp;logoColor=white&amp;color=8737AF&amp;labelColor=8737AF" alt="Stable release documentation deployment status" /></a>
   <a href="https://github.com/scottgigawatt/plundarrpedia/pkgs/container/plundarrpedia"><img src="https://img.shields.io/badge/Platforms-amd64%20%7C%20arm64%20%7C%20arm%2Fv7-7C3BB3?style=flat&amp;logo=docker&amp;logoColor=white&amp;color=9C2EA6&amp;labelColor=9C2EA6" alt="Plundarrpedia images for amd64, arm64, and arm/v7" /></a>
 </p>
 

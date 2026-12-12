@@ -7,7 +7,7 @@
 #                     Plundarrpedia images to GitHub Container Registry.
 #
 
-name: "Hoist the Wiki Image 🏴‍☠️"
+name: "Build and publish container images"
 
 #
 # Publish images when deployable sources reach main, a release tag is created,
@@ -51,7 +51,7 @@ permissions:
 #
 jobs:
   build-and-push:
-    name: "Pack the Wiki Cargo Hold 🧰"
+    name: "Build, scan, and publish the wiki image"
     if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -73,7 +73,7 @@ jobs:
       # Check out full history so annotated release tags can be verified
       # against the main branch before any image is published.
       #
-      - name: "Grab the Treasure Map 🗺️"
+      - name: "Check out source"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
           fetch-depth: 0
@@ -83,7 +83,7 @@ jobs:
       # Announce the trusted image pipeline independently to each optional
       # destination. Delivery failures do not change publication outcomes.
       #
-      - name: "Notify Asteres: image started 📣"
+      - name: "Notify Asteres: image started"
         continue-on-error: true
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
@@ -105,7 +105,7 @@ jobs:
               --actor "${ACTOR}" \
               --platforms "${IMAGE_PLATFORMS}"
 
-      - name: "Notify Hades: image started 📣"
+      - name: "Notify Hades: image started"
         continue-on-error: true
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_HADES_HOOK_URL }}
@@ -127,11 +127,11 @@ jobs:
               --actor "${ACTOR}" \
               --platforms "${IMAGE_PLATFORMS}"
 
-      - name: Record the source commit
+      - name: "Record the source commit"
         id: source
         run: printf 'revision=%s\n' "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-      - name: "Inspect the Release Chart 🧭"
+      - name: "Verify the release tag"
         id: release-validation
         if: startsWith(github.ref, 'refs/tags/')
         env:
@@ -142,17 +142,17 @@ jobs:
       #
       # Configure emulation and Buildx for the published CPU platforms.
       #
-      - name: "Summon Cross-Arch Cannons 🧨"
+      - name: "Set up cross-platform emulation"
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1  # v4
 
-      - name: "Sharpen the Build Axe 🪓"
+      - name: "Set up Docker Buildx"
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
 
       #
       # Authenticate only after release validation succeeds. The token is
       # scoped to this job and used only for GitHub Container Registry.
       #
-      - name: "Board the GHCR Galleon 🔐"
+      - name: "Authenticate to GHCR"
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
         with:
           registry: ${{ env.REGISTRY }}
@@ -163,7 +163,7 @@ jobs:
       # Capture one UTC creation time for consistent image metadata across
       # the local scan image and the published multi-platform image.
       #
-      - name: "Ink the Build Scroll 📜"
+      - name: "Record the build timestamp"
         id: build-scroll
         run: echo "created=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> "${GITHUB_OUTPUT}"
 
@@ -171,7 +171,7 @@ jobs:
       # Build one native image and scan it before publishing any manifest.
       # High or critical fixed vulnerabilities fail the workflow.
       #
-      - name: "Hammer a Local Inspection Hull ⚒️"
+      - name: "Build a native image for scanning"
         id: local-image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7
         with:
@@ -186,7 +186,7 @@ jobs:
             IMAGE_REVISION=${{ steps.source.outputs.revision }}
             IMAGE_VERSION=scan
 
-      - name: "Inspect the Wiki for Bilge Rot 🔍"
+      - name: "Scan the wiki image"
         id: scan
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
         with:
@@ -200,7 +200,7 @@ jobs:
       #
       # Use the Dockerfile label for both the platform images and the GHCR index.
       #
-      - name: "Read the Plundarrpedia cargo description 🏷️"
+      - name: "Read the Plundarrpedia image description"
         id: read-plundarrpedia
         shell: bash
         run: |
@@ -210,7 +210,7 @@ jobs:
       #
       # Generate branch, commit, and semantic-version tags from the event.
       #
-      - name: "Chart Plundarrpedia Tags 🗺️"
+      - name: "Generate Plundarrpedia image tags"
         id: meta-plundarrpedia
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302  # v6
         with:
@@ -230,7 +230,7 @@ jobs:
       # Publish the scanned source for every supported platform with OCI
       # metadata, an SBOM, and BuildKit provenance.
       #
-      - name: "Publish the Multi-Arch Wiki 🚢"
+      - name: "Publish the multi-platform wiki image"
         id: publish-plundarrpedia
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7
         with:
@@ -255,7 +255,7 @@ jobs:
           sbom: true
           provenance: true
 
-      - name: "Check the Plundarrpedia cargo description 🏷️"
+      - name: "Verify the published Plundarrpedia description"
         env:
           IMAGE_REF: ${{ env.PLUNDARRPEDIA_IMAGE_REF }}
           IMAGE_DIGEST: ${{ steps.publish-plundarrpedia.outputs.digest }}
@@ -271,7 +271,7 @@ jobs:
       # Attach GitHub provenance to the exact manifest digest that was
       # pushed above so consumers can verify the published artifact.
       #
-      - name: "Stamp the Provenance Scroll 🧾"
+      - name: "Attest build provenance"
         id: provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8  # v4
         with:
@@ -283,7 +283,7 @@ jobs:
       # Report the final pipeline result independently of webhook delivery.
       # Publication evidence remains visible when later verification fails.
       #
-      - name: "Notify Asteres: image result 📣"
+      - name: "Notify Asteres: image result"
         if: always()
         continue-on-error: true
         env:
@@ -334,7 +334,7 @@ jobs:
               --published-tags "${PUBLISHED_TAGS}" \
               --published-digest "${PUBLISHED_DIGEST}"
 
-      - name: "Notify Hades: image result 📣"
+      - name: "Notify Hades: image result"
         if: always()
         continue-on-error: true
         env:

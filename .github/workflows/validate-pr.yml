@@ -7,7 +7,7 @@
 #                  production image for pull requests.
 #
 
-name: "Inspect the New Charts 🧪🏴‍☠️"
+name: "Validate pull requests"
 
 #
 # Validate every pull request that targets the main branch.
@@ -46,7 +46,7 @@ jobs:
       #
       # Check out the proposed source without retaining write credentials.
       #
-      - name: "Grab the Treasure Map 🗺️"
+      - name: "Check out source"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
           fetch-depth: 0
@@ -55,63 +55,63 @@ jobs:
       #
       # Exercise notifications before any image or site work, without secrets.
       #
-      - name: "Check the notification receipts 📣"
+      - name: "Verify notification contracts"
         run: make test-workflows
 
       #
       # Install the pinned documentation toolchain with pip caching enabled.
       #
-      - name: "Ready the Python Quill 🪶"
+      - name: "Set up Python"
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
         with:
           python-version: "3.15.3"
           cache: pip
 
-      - name: "Load the Cartographer's Tools 🧰"
+      - name: "Install documentation dependencies"
         run: pip install --require-hashes --requirement requirements.txt
 
       #
       # Create the local environment file and validate the fully resolved
       # one-file Compose deployment before building containers.
       #
-      - name: "Load the Example Cargo 📦"
+      - name: "Prepare the example environment"
         run: cp example.env .env
 
-      - name: "Read the Compose Charts 🔎"
+      - name: "Validate the Compose configuration"
         run: make config COMPOSE_CONFIG_OPTIONS=--quiet
       - run: docker compose --env-file example.env -f docker-compose.yml -f docker-compose.build.yml --profile tools config --quiet
 
       #
       # Run repository policy checks and require a warning-free site build.
       #
-      - name: "Scrub the Deck with Pre-Commit 🧽"
+      - name: "Run pre-commit checks"
         uses: pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd  # v3.0.1
 
-      - name: "Render Every Chart 📚"
+      - name: "Build the strict documentation"
         run: zensical build --clean
 
       #
       # Configure emulation and Buildx before testing the production image.
       #
-      - name: "Summon Cross-Arch Cannons 🧨"
+      - name: "Set up cross-platform emulation"
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1  # v4
 
-      - name: "Sharpen the Build Axe 🪓"
+      - name: "Set up Docker Buildx"
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
 
       #
       # Build the runtime image locally and reject high or critical fixed
       # vulnerabilities before testing the remaining CPU platforms.
       #
-      - name: "Hammer the Wiki Hull ⚒️"
+      - name: "Build the local wiki image"
         run: make build
 
-      - name: Test static runtime and guarded site export
+      - name: "Test static runtime and guarded site export"
         run: |
           sh test/helpers/test-runtime.sh plundarrpedia:local plundarrpedia
           python3 test/helpers/test-site-export.py
 
-      - name: "Inspect for Bilge Rot 🔍"
+      - name: "Scan the wiki image"
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
         with:
           image-ref: ${{ env.PLUNDARRPEDIA_LOCAL_IMAGE_REF }}:local
@@ -121,5 +121,5 @@ jobs:
           ignore-unfixed: true
           exit-code: 1
 
-      - name: "Test the Three-Deck Hull Plans 🛠️"
+      - name: "Build all supported platforms"
         run: make build-platforms
