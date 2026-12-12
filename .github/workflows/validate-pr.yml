@@ -40,7 +40,7 @@ jobs:
     #
     env:
       IMAGE_PLATFORMS: linux/amd64,linux/arm64,linux/arm/v7
-      PLUNDARRPEDIA_LOCAL_IMAGE_REF: ghcr.io/scottgigawatt/plundarrpedia
+      PLUNDARRPEDIA_LOCAL_IMAGE_REF: plundarrpedia
 
     steps:
       #
@@ -68,7 +68,7 @@ jobs:
           cache: pip
 
       - name: "Load the Cartographer's Tools 🧰"
-        run: pip install --requirement requirements.txt
+        run: pip install --require-hashes --requirement requirements.txt
 
       #
       # Create the local environment file and validate the fully resolved
@@ -78,7 +78,8 @@ jobs:
         run: cp example.env .env
 
       - name: "Read the Compose Charts 🔎"
-        run: docker compose config --quiet
+        run: make config COMPOSE_CONFIG_OPTIONS=--quiet
+      - run: docker compose --env-file example.env -f docker-compose.yml -f docker-compose.build.yml --profile tools config --quiet
 
       #
       # Run repository policy checks and require a warning-free site build.
@@ -105,10 +106,15 @@ jobs:
       - name: "Hammer the Wiki Hull ⚒️"
         run: make build
 
+      - name: Test static runtime and guarded site export
+        run: |
+          sh test/helpers/test-runtime.sh plundarrpedia:local plundarrpedia
+          python3 test/helpers/test-site-export.py
+
       - name: "Inspect for Bilge Rot 🔍"
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
         with:
-          image-ref: ${{ env.PLUNDARRPEDIA_LOCAL_IMAGE_REF }}:edge
+          image-ref: ${{ env.PLUNDARRPEDIA_LOCAL_IMAGE_REF }}:local
           format: table
           vuln-type: os,library
           severity: CRITICAL,HIGH

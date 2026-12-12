@@ -45,9 +45,9 @@
     "customManagers": [
         {
             "customType": "regex",
-            "managerFilePatterns": ["/^example\\.env$/"],
+            "managerFilePatterns": ["/^example\\.env$/", "/^docker-compose\\.build\\.yml$/", "/^Makefile$/"],
             "matchStrings": [
-                "DOCS_PYTHON_TAG=\"\\$\\{DOCS_PYTHON_TAG:-(?<currentValue>[^@\\s}]+)@(?<currentDigest>sha256:[a-f0-9]+)\\}\""
+                "\\$\\{DOCS_PYTHON_TAG:-(?<currentValue>[^@\\s}]+)@(?<currentDigest>sha256:[a-f0-9]+)\\}"
             ],
             "depNameTemplate": "python",
             "datasourceTemplate": "docker",
@@ -55,11 +55,11 @@
         },
         {
             "customType": "regex",
-            "managerFilePatterns": ["/^example\\.env$/"],
+            "managerFilePatterns": ["/^example\\.env$/", "/^docker-compose\\.build\\.yml$/", "/^Makefile$/"],
             "matchStrings": [
-                "NGINX_UNPRIVILEGED_TAG=\"\\$\\{NGINX_UNPRIVILEGED_TAG:-(?<currentValue>[^@\\s}]+)@(?<currentDigest>sha256:[a-f0-9]+)\\}\""
+                "\\$\\{ALPINE_TAG:-(?<currentValue>[^@\\s}]+)@(?<currentDigest>sha256:[a-f0-9]+)\\}"
             ],
-            "depNameTemplate": "nginxinc/nginx-unprivileged",
+            "depNameTemplate": "alpine",
             "datasourceTemplate": "docker",
             "versioningTemplate": "docker"
         }

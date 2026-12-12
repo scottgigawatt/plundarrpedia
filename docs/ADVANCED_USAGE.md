@@ -12,7 +12,7 @@ Use this page to build or host Plundarrpedia and review its publication model. F
 
 `make docs-serve` starts the Docker-based live preview at <http://localhost:8000>, using `example.env` if no local `.env` exists. Use `make docs-serve DOCS_AUTHOR_PORT=8001` for a port conflict.
 
-For other build/runtime targets, create `.env` from `example.env` only if absent and review host-specific values. Keep existing assignments. `make docs` exports a strict build to `site/`; `make clean-artifacts` deletes that generated directory, so inspect any `SITE_OUTPUT_PATH` override first. Edit sources, not generated HTML.
+For other build/runtime targets, create `.env` from `example.env` only if absent and review host-specific values. Keep existing assignments. `make docs` exports a strict build to `site/`; `make clean-artifacts` removes the files registered by that export, so inspect any `SITE_OUTPUT_PATH` override first. Edit sources, not generated HTML.
 
 ## Zensical features { #material-features }
 
@@ -26,7 +26,7 @@ Build the checkout after preparing `.env`:
 make build
 ```
 
-The image serves static files on port `8080` through unprivileged Nginx. Published images support amd64, arm64, and arm/v7. Use an amd64 or arm64 builder for local builds and Docker authoring because those platforms have native Zensical wheels. Validate all published platforms when image inputs change:
+The image serves static files on port `8080` with unprivileged Nginx on the pinned Alpine base. The build overlay produces `plundarrpedia:local` without replacing the published GHCR tag. Published images support amd64, arm64, and arm/v7. Use an amd64 or arm64 builder for local builds and Docker authoring because those platforms have native Zensical wheels. Validate all published platforms when image inputs change:
 
 ```sh
 make build-platforms
@@ -41,11 +41,11 @@ This Buildx target is cache-only by default, not publication. The [published-ima
 | GitHub Pages | `pages.yml` | Static website |
 | GHCR | `build-and-push.yml` | Multi-platform Nginx image |
 
-Applicable `main` changes publish `edge` and `sha-<commit>`. Stable annotated semantic-version tags publish the exact version, `latest`, and a SHA tag; prereleases omit `latest`. Tags must reference a commit already on `main` and must never be moved or reused. Manual image publication is restricted to `main`.
+Applicable `main` changes publish `edge` and `sha-<commit>`. Stable annotated semantic-version tags publish the exact version, minor version, `latest`, and a SHA tag; prereleases omit `latest`. Tags must reference a commit already on `main` and must never be moved or reused. Manual image publication is restricted to `main`.
 
 Git history supplies page author credits and revision dates for published builds. Local Docker preview and export use only public site sources and omit those details.
 
-Workflows have source-path filters. A merge alone does not prove both publication lanes ran. Check the relevant workflow results before announcing an update. Image publication includes Trivy scanning, SBOM/provenance, and a manifest-bound build attestation.
+GitHub Pages deploys only after a stable GitHub release is published and the exact GHCR manifest matches its source commit. It resolves the latest published stable release, so publishing an older release does not replace the current site. A merge may update the edge image; it does not deploy Pages. Image publication includes Trivy scanning, SBOM/provenance, and a manifest-bound build attestation.
 
 ## Build notifications
 
@@ -61,4 +61,4 @@ For dependency changes, verify matching version comments, strict site/lint check
 
 Use `make help` for the complete list. `make config` prints resolved Compose and `make env` prints interpolation values; keep output private. `make logs` follows the production container.
 
-`make run` builds and recreates the local production stack; `make down` stops/removes it. These change container state and are separate from documentation validation.
+`make up` pulls and starts the configured GHCR image. `make up-build` starts the local image through the build overlay. `make down` stops and removes the running stack. These change container state and are separate from documentation validation.

@@ -3,62 +3,98 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 #
-# pages.yml: Validate and publish the Plundarrpedia static site to GitHub Pages.
+# pages.yml: Publish documentation from the current stable release only.
 #
 
-name: "Publish the Captain's Charts 📚🏴‍☠️"
+name: 'Publish the Captain''s Charts 📚🏴‍☠️'
 
-#
-# Publish Pages when site sources reach main or a maintainer starts the workflow.
-#
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "docs/**"
-      - "overrides/**"
-      - "zensical.toml"
-      - "requirements.txt"
-      - ".github/workflows/pages.yml"
-      - ".github/discord/**"
-      - ".github/scripts/discord-notifier.sh"
-  workflow_dispatch:
+  release:
+    types: [published]
 
-#
-# Keep the workflow read-only until the deployment job explicitly requests the
-# minimum permissions required by GitHub Pages.
-#
 permissions:
   contents: read
 
 #
-# Allow one Pages deployment at a time without canceling an active publication.
+# Keep prerelease events out of the stable queue so they cannot replace pending releases.
 #
 concurrency:
-  group: github-pages
+  group: ${{ github.event.release.prerelease && format('github-pages-prerelease-{0}', github.run_id) || 'github-pages' }}
   cancel-in-progress: false
 
-#
-# Build the static artifact separately from the trusted deployment environment.
-#
 jobs:
   build:
-    name: "Draw the Static Map 🗺️"
+    if: '!github.event.release.prerelease'
     runs-on: ubuntu-latest
     permissions:
       contents: read
-
+      packages: read
+    outputs:
+      release-tag: ${{ steps.release.outputs.tag }}
     steps:
       #
-      # Check out the public site sources without retaining write credentials.
+      # Read the latest published stable release after entering the deploy queue.
       #
-      - name: "Grab the Logbook 📖"
+      - name: Resolve the latest stable release
+        id: release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" \
+              --jq 'select(.draft == false and .prerelease == false) | .tag_name')
+          if ! grep -Eq '^v(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}$' <<< "$tag"; then
+              printf 'Expected a published stable vX.Y.Z release, got %s.\n' "$tag" >&2
+              exit 1
+          fi
+          printf 'tag=%s\n' "$tag" >> "$GITHUB_OUTPUT"
+      - name: Check out the stable release
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
+          ref: refs/tags/${{ steps.release.outputs.tag }}
           fetch-depth: 0
           persist-credentials: false
 
+      #
+      # The exact published manifest must belong to the source commit we render.
+      #
+      - name: Verify the release tag
+        id: source
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          set -eu
+          revision=$(git rev-parse HEAD)
+          sh .github/scripts/validate-release-tag.sh "$RELEASE_TAG" "$revision"
+          printf 'revision=%s\n' "$revision" >> "$GITHUB_OUTPUT"
+
+      - name: Authenticate to GHCR for manifest verification
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Wait for the matching GHCR image
+        shell: bash
+        timeout-minutes: 17
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+          REVISION: ${{ steps.source.outputs.revision }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:${RELEASE_TAG#v}"
+          for attempt in {1..60}; do
+              if docker buildx imagetools inspect "$image" --format '{{json .Image}}' 2>/dev/null |
+                  jq -e --arg revision "$REVISION" \
+                      '[.[] | .config.Labels["org.opencontainers.image.revision"]] | length > 0 and all(. == $revision)' >/dev/null; then
+                  exit 0
+              fi
+              printf 'Waiting for %s at %s (%s/60).\n' "$image" "$REVISION" "$attempt"
+              sleep 15
+          done
+          printf 'No matching manifest for %s. Rerun after that image publishes.\n' "$image" >&2
+          exit 1
       #
       # Announce the documentation pipeline to Asteres without blocking it.
       #
@@ -69,7 +105,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           WORKFLOW_NAME: ${{ github.workflow }}
           REPOSITORY: ${{ github.repository }}
-          REF_NAME: ${{ github.ref_name }}
+          REF_NAME: ${{ steps.release.outputs.tag }}
           ACTOR: ${{ github.actor }}
         run: |
           sh .github/scripts/discord-notifier.sh \
@@ -82,58 +118,55 @@ jobs:
               --workflow-name "${WORKFLOW_NAME}" \
               --actor "${ACTOR}"
 
-      #
-      # Install the pinned documentation toolchain with pip caching enabled.
-      #
-      - name: "Ready the Python Quill 🪶"
+      - name: Set up the Zensical toolchain
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
         with:
           python-version: "3.15.3"
           cache: pip
 
-      - name: "Load the Cartographer's Tools 🧰"
-        run: pip install --requirement requirements.txt
+      - name: Build the stable documentation
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: --requirement requirements.txt
+          zensical build --clean
 
-      #
-      # Configure Pages metadata before rendering so canonical URLs use the
-      # repository's active GitHub Pages settings.
-      #
-      - name: "Configure the Pages Harbor ⚓"
-        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d  # v6
-
-      #
-      # Fail on broken navigation, invalid configuration, or build warnings,
-      # then package the generated site for the deployment job.
-      #
-      - name: "Render Every Chart 🔎"
-        run: zensical build --clean
-
-      - name: "Crate the Site Artifact 📦"
+      - name: Upload the stable site
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5
         with:
           path: site
 
-  #
-  # Deploy only the immutable artifact produced by the build job.
-  #
   deploy:
-    name: "Raise the Pages Flag 🚩"
     needs: build
+    runs-on: ubuntu-latest
     outputs:
       page-url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-
     steps:
       #
-      # Publish the artifact and expose its final URL through the environment.
+      # A newer stable release can become current while this artifact builds.
       #
-      - name: "Deploy Plundarrpedia 🚀"
+      - name: Confirm the artifact still matches the latest release
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.build.outputs.release-tag }}
+        run: |
+          set -eu
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" \
+              --jq 'select(.draft == false and .prerelease == false) | .tag_name')
+          if [ "$latest" = "$RELEASE_TAG" ]; then
+              printf 'deploy=true\n' >> "$GITHUB_OUTPUT"
+          else
+              printf 'Skipping %s because %s is now the latest release.\n' "$RELEASE_TAG" "$latest"
+          fi
+
+      - name: Publish the stable site
+        if: steps.current.outputs.deploy == 'true'
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  # v5
 
@@ -143,7 +176,7 @@ jobs:
   #
   notify:
     name: "Report the documentation result 📚"
-    if: always()
+    if: always() && needs.build.result != 'skipped'
     needs: [build, deploy]
     runs-on: ubuntu-latest
     permissions:
@@ -171,7 +204,7 @@ jobs:
           ACTOR: ${{ github.actor }}
           SITE_URL: ${{ needs.deploy.outputs.page-url }}
           REPOSITORY: ${{ github.repository }}
-          REF_NAME: ${{ github.ref_name }}
+          REF_NAME: ${{ needs.build.outputs.release-tag || github.ref_name }}
         run: |
           sh .github/scripts/discord-notifier.sh \
               --type docs-verdict \

@@ -16,8 +16,7 @@ ARG DOCS_PYTHON_TAG=3.15.3-slim-trixie@sha256:3d798c82cc312c95993cb79b1b22b02c83
 #
 # Default runtime image and tag that can be overridden using build args.
 #
-ARG NGINX_UNPRIVILEGED_IMAGE=nginxinc/nginx-unprivileged
-ARG NGINX_UNPRIVILEGED_TAG=1.31.7-alpine3.24@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
+ARG ALPINE_TAG=3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
 
 #
 # Zensical runs on the builder architecture. The static output works on each
@@ -39,13 +38,15 @@ COPY requirements.txt ./requirements.txt
 RUN apt-get update && \
     apt-get install --no-install-recommends --yes git && \
     rm -rf /var/lib/apt/lists/* && \
-    pip install --no-cache-dir --only-binary=:all: --requirement requirements.txt
+    pip install --require-hashes --no-cache-dir --only-binary=:all: --requirement requirements.txt && \
+    chmod 1777 /docs
 
 #
 # Git history from the build context is trusted public repository metadata.
 #
 RUN git config --system --add safe.directory /docs
 COPY docker/zensical-entrypoint.sh /usr/local/bin/zensical-entrypoint
+COPY docker/publish-site.py /usr/local/bin/publish-site.py
 
 #
 # Provide an empty Git history context for builds from source archives. CI
@@ -81,15 +82,14 @@ FROM scratch AS site
 COPY --from=build /docs/site /
 
 #
-# Use the specified unprivileged Nginx image for the production runtime.
+# Install only the HTTP runtime on the shared Alpine base.
 #
-FROM ${NGINX_UNPRIVILEGED_IMAGE}:${NGINX_UNPRIVILEGED_TAG} AS runtime
+FROM alpine:${ALPINE_TAG} AS runtime
 
 #
-# Re-declare the runtime base values so labels can record the exact base image.
+# Re-declare the pinned base to record it in OCI metadata.
 #
-ARG NGINX_UNPRIVILEGED_IMAGE
-ARG NGINX_UNPRIVILEGED_TAG
+ARG ALPINE_TAG
 
 #
 # Image metadata that can be overridden using build args.
@@ -112,33 +112,19 @@ LABEL org.opencontainers.image.title="Plundarrpedia" \
       org.opencontainers.image.created="${IMAGE_CREATED}" \
       org.opencontainers.image.revision="${IMAGE_REVISION}" \
       org.opencontainers.image.version="${IMAGE_VERSION}" \
-      org.opencontainers.image.base.name="docker.io/${NGINX_UNPRIVILEGED_IMAGE}:${NGINX_UNPRIVILEGED_TAG}"
+      org.opencontainers.image.base.name="docker.io/library/alpine:${ALPINE_TAG}"
 
 #
-# Remove unused curl, dynamic modules, and their transitive libraries.
-# This static site needs only Nginx's built-in HTTP features; no module is loaded.
-# The healthcheck uses BusyBox wget rather than curl.
-# Require stable Alpine releases containing the BusyBox, PCRE2, zlib, and OpenSSL fixes.
+# Install the patched HTTP server without a language runtime or dynamic modules.
+# BusyBox supplies the health probe and remains the only required shell utility.
 #
-USER 0
-RUN apk del --no-cache \
-        curl \
-        nginx-module-geoip \
-        nginx-module-image-filter \
-        nginx-module-njs \
-        nginx-module-xslt && \
-    apk upgrade --no-cache && \
-    apk add --no-cache \
-        "busybox>=1.37.0-r32" \
-        "pcre2>=10.49-r0" \
-        "zlib>=1.3.2-r1" \
-        "libcrypto3>=3.5.10-r0" \
-        "libssl3>=3.5.10-r0"
+RUN apk upgrade --no-cache && \
+    apk add --no-cache "nginx>=1.30.9-r0"
 
 #
-# Copy the hardened server configuration and generated static site.
+# Copy the read-only server configuration and the generated static artifact.
 #
-COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+COPY docker/nginx.conf /etc/nginx/nginx.conf
 COPY --from=build /docs/site /usr/share/nginx/html
 
 #
@@ -153,6 +139,7 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD ["wget", "--quiet", "--spider", "http://127.0.0.1:8080/healthz"]
 
 #
-# Run Nginx as the unprivileged user supplied by the runtime base image.
+# Run Nginx as the unprivileged numeric user with writable temporary files only in /tmp.
 #
 USER 101
+ENTRYPOINT ["nginx", "-g", "daemon off;"]

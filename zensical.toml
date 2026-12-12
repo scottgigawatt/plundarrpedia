@@ -150,10 +150,10 @@ toggle.icon = "material/white-balance-sunny"
 toggle.name = "Raise the sun"
 
 #
-# Publish community, distribution, and release links in the footer.
+# Show the Zensical credit alongside the footer links.
 #
 [project.extra]
-generator = false
+generator = true
 
 [project.extra.status]
 new = "Fresh chart"
