@@ -9,65 +9,76 @@
 #
 # Use one set of build inputs for the local runtime and the documentation tools.
 #
-x-wiki-build: &wiki-build
-  context: ${DOCKER_BUILD_CONTEXT:-.}
-  dockerfile: ${DOCKERFILE:-docker/Dockerfile}
-  args:
-    DOCS_PYTHON_IMAGE: ${DOCS_PYTHON_IMAGE:-python}
-    DOCS_PYTHON_TAG: ${DOCS_PYTHON_TAG:-3.15.3-slim-trixie@sha256:3d798c82cc312c95993cb79b1b22b02c838fc5fa6f43beb5cffe75d067cadc4e}
-    ALPINE_TAG: ${ALPINE_TAG:-3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc}
-    IMAGE_CREATED: ${IMAGE_CREATED:-unknown}
-    IMAGE_REVISION: ${IMAGE_REVISION:-unknown}
-    IMAGE_VERSION: ${IMAGE_VERSION:-local}
+x-wiki-build: &wiki-build                    # YAML anchor for shared build inputs
+  context: ${DOCKER_BUILD_CONTEXT}           # Docker build context for the local runtime and tools
+  dockerfile: ${DOCKERFILE}                  # Dockerfile path relative to the context
+  args:                                      # Pass shared inputs to the Dockerfile
+    DOCS_PYTHON_IMAGE: ${DOCS_PYTHON_IMAGE}  # Python base image repository for the documentation tools
+    DOCS_PYTHON_TAG: ${DOCS_PYTHON_TAG}      # Pinned Python image version and digest
+    ALPINE_TAG: ${ALPINE_TAG}                # Pinned Alpine runtime version and digest
+    IMAGE_CREATED: ${IMAGE_CREATED}          # OCI image creation timestamp
+    IMAGE_REVISION: ${IMAGE_REVISION}        # OCI image source revision
+    IMAGE_VERSION: ${IMAGE_VERSION}          # OCI image version label
 
 #
 # Bind only public source files for the optional authoring and export tools.
 #
-x-wiki-tools: &wiki-tools
-  image: plundarrpedia:tools
-  pull_policy: build  # Authoring tools are built from this checkout
-  build:
-    <<: *wiki-build
-    target: toolchain
-  entrypoint: [zensical-entrypoint]
-  working_dir: /docs
+x-wiki-tools: &wiki-tools     # YAML anchor for shared tool settings
+  image: plundarrpedia:tools  # Tag the local documentation tool image
+  pull_policy: build          # Authoring tools are built from this checkout
+  build:                      # Build the tools stage locally
+    <<: *wiki-build           # Reuse the shared context, recipe, and arguments
+    target: toolchain         # Include Zensical and the site export helper
+
+  # Run Zensical from the mounted project directory
+  entrypoint: [zensical-entrypoint]  # Run Zensical through the documentation wrapper
+  working_dir: /docs                 # Resolve the site configuration and sources here
+
+  # Set a writable home for the tool processes
   environment:
     HOME: /tmp  # Keep tool caches writable for numeric users without a home directory
+
+  # Set security options for the container
   security_opt:
     - no-new-privileges:true  # Do not let build or preview subprocesses gain privileges
-  cap_drop:
-    - ALL  # Zensical does not need Linux capabilities
-  volumes:
-    - ${HOST_WIKI_PATH:-.}/docs:/docs/docs:ro
-    - ${HOST_WIKI_PATH:-.}/overrides:/docs/overrides:ro
-    - ${HOST_WIKI_PATH:-.}/zensical.toml:/docs/zensical.toml:ro
 
+  # Drop Linux capabilities from the container to reduce attack surface
+  cap_drop:
+    - ALL  # Drop all Linux capabilities from the tool container
+
+  # Mount the public site sources read-only
+  volumes:
+    - ${HOST_WIKI_PATH}/docs:/docs/docs:ro                    # Mount the Markdown pages and assets read-only
+    - ${HOST_WIKI_PATH}/overrides:/docs/overrides:ro          # Mount the theme overrides read-only
+    - ${HOST_WIKI_PATH}/zensical.toml:/docs/zensical.toml:ro  # Mount the site configuration read-only
+
+#
+# Define the services section.
+#
 services:
   #
-  # Keep local builds separate from the downloaded stable image.
+  # Configure the 'plundarrpedia' service to build the static site from source.
   #
   plundarrpedia:
-    image: plundarrpedia:local
-    pull_policy: build
-    build:
-      <<: *wiki-build
-      target: runtime
+    # Docker image and pull policy
+    image: plundarrpedia:local  # Tag the local runtime separately from the published image
+    pull_policy: build          # Build the runtime image from this checkout
+    build:                      # Select a stage from the shared build
+      <<: *wiki-build           # Reuse the shared context, recipe, and arguments
+      target: runtime           # Package the rendered site with Nginx
 
   #
-  # Configure the 'authoring' service for live-reload documentation preview.
-  # Include this overlay and select the tools profile when authoring.
+  # Configure the 'authoring' service to run a live-reload development server.
   #
   authoring:
-    user: '65532:65532'  # Keep the live-reload server unprivileged
     # Reuse the shared tool image and opt into the tools profile
-    <<: *wiki-tools  # Use the shared pinned documentation tool image
-    profiles:
-      - tools  # Exclude authoring tools from the production stack
-
-    # Configure the interactive live-reload session
-    init: true        # Reap child processes during live reload
-    stdin_open: true  # Preserve an interactive authoring session
-    tty: true         # Allocate a terminal for readable build output
+    <<: *wiki-tools      # Use the shared pinned documentation tool image
+    user: '65532:65532'  # Run the authoring tools as a non-root user
+    init: true           # Reap child processes during live reload
+    stdin_open: true     # Preserve an interactive authoring session
+    tty: true            # Allocate a terminal for readable build output
+    profiles:            # Profile the authoring service to exclude it from production stacks
+      - tools            # Use the tools profile to exclude authoring from production stacks
 
     # Start the Zensical development server
     command:
@@ -76,31 +87,32 @@ services:
 
     # Publish the configurable authoring port
     ports:
-      - "${DOCS_AUTHOR_PORT:-${MKDOCS_AUTHOR_PORT:-8000}}:8000"  # Map the host port to Zensical
+      - "${DOCS_AUTHOR_PORT}:8000"  # Map the host port to Zensical
 
   #
-  # Configure the 'site' service to export a strict static-site build.
-  # Include this overlay and select the tools profile when authoring.
+  # Configure the 'site' service to build and export the static site.
   #
   site:
-    user: '${DOCS_UID:-0}:${DOCS_GID:-0}'  # Make exports use the caller's ownership
     # Reuse the shared tool image and opt into the tools profile
-    <<: *wiki-tools  # Use the shared pinned documentation tool image
-    profiles:
-      - tools  # Exclude build tools from the production stack
+    <<: *wiki-tools                                            # Use the shared pinned documentation tool image
+    user: '${DOCS_UID:+${DOCS_UID}}${DOCS_GID:+:${DOCS_GID}}'  # Make exports use the caller's ownership
+    profiles:                                                  # Profile the site service to exclude it from production stacks
+      - tools                                                  # Use the tools profile to exclude site exports from production stacks
 
-    # Build and clean inside the container before exporting only generated files.
-    entrypoint: [/bin/sh, -ec]
-    command:
+    # Set the container entrypoint to run the build
+    entrypoint: [/bin/sh, -ec]  # Build and export in a single shell to preserve ownership
+    command:                    # Run the Zensical build and export the generated site
       - zensical-entrypoint build --clean && python /usr/local/bin/publish-site.py /docs/site /export
 
     # Mount only public inputs and the writable build output
     volumes:
-      - ${HOST_WIKI_PATH:-.}/docs:/docs/docs:ro
-      - ${HOST_WIKI_PATH:-.}/overrides:/docs/overrides:ro
-      - ${HOST_WIKI_PATH:-.}/zensical.toml:/docs/zensical.toml:ro
-      - type: bind                            # Export generated files to the Docker host
-        source: ${SITE_OUTPUT_PATH:-site}     # Use the configurable output directory
-        target: /export                       # Publish only validated generated files
-        bind:
-          create_host_path: true  # Create the output directory when it is absent
+      - ${HOST_WIKI_PATH}/docs:/docs/docs:ro                    # Mount the Markdown pages and assets read-only
+      - ${HOST_WIKI_PATH}/overrides:/docs/overrides:ro          # Mount the theme overrides read-only
+      - ${HOST_WIKI_PATH}/zensical.toml:/docs/zensical.toml:ro  # Mount the site configuration read-only
+
+      # Mount the generated site output to the host for publishing
+      - type: bind                   # Export generated files to the Docker host
+        source: ${SITE_OUTPUT_PATH}  # Use the configurable output directory
+        target: /export              # Publish only validated generated files
+        bind:                        # Use a bind mount to the host filesystem
+          create_host_path: true     # Create the output directory when it is absent

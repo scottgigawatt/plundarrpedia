@@ -34,6 +34,9 @@ TEST_WORKFLOWS=test-workflows
 UP=up
 UP_BUILD=up-build
 
+#
+# Makefile target groups.
+#
 TARGETS= \
 	$(ALL) \
 	$(BUILD) \
@@ -84,29 +87,32 @@ COMPOSE_LOGS_OPTIONS       ?= --follow
 COMPOSE_CONFIG_OPTIONS     ?=
 COMPOSE_ENV_OPTIONS        ?= --environment
 
-PLUNDARRPEDIA_SERVICE      ?= plundarrpedia
-AUTHORING_SERVICE          ?= authoring
-SITE_SERVICE               ?= site
+#
+# Default service names for the Compose application.
+#
+PLUNDARRPEDIA_SERVICE ?= plundarrpedia
+AUTHORING_SERVICE     ?= authoring
+SITE_SERVICE          ?= site
 
 #
 # Static site and authoring settings passed to the Compose tool services.
 #
-SITE_OUTPUT_PATH    ?= site
-DOCS_AUTHOR_PORT    ?= $(if $(MKDOCS_AUTHOR_PORT),$(MKDOCS_AUTHOR_PORT),8000)
+SITE_OUTPUT_PATH ?= site
+DOCS_AUTHOR_PORT ?= $(if $(MKDOCS_AUTHOR_PORT),$(MKDOCS_AUTHOR_PORT),8000)
 
 #
 # Multi-architecture validation settings. Buildx remains responsible for this
 # cache-only build because a local Docker image store cannot load one image for
 # three platforms. The build arguments mirror the Compose build model.
 #
-DOCKERFILE                  ?= docker/Dockerfile
-DOCKER_BUILD_CONTEXT        ?= .
-BUILDX_BUILD_OPTIONS        ?= --pull --no-cache
-BUILDX_PLATFORM_OPTIONS     ?= --platform linux/amd64,linux/arm64,linux/arm/v7
-BUILDX_OUTPUT_OPTIONS       ?= --output type=cacheonly
-BUILDX_TAG_OPTIONS          ?= --tag ghcr.io/scottgigawatt/plundarrpedia:multiarch-local
-BUILDX_FILE_OPTIONS         ?= --file $(DOCKERFILE)
-BUILDX_BUILD_ARG_OPTIONS    ?= \
+DOCKERFILE               ?= docker/Dockerfile
+DOCKER_BUILD_CONTEXT     ?= .
+BUILDX_BUILD_OPTIONS     ?= --pull --no-cache
+BUILDX_PLATFORM_OPTIONS  ?= --platform linux/amd64,linux/arm64,linux/arm/v7
+BUILDX_OUTPUT_OPTIONS    ?= --output type=cacheonly
+BUILDX_TAG_OPTIONS       ?= --tag ghcr.io/scottgigawatt/plundarrpedia:multiarch-local
+BUILDX_FILE_OPTIONS      ?= --file $(DOCKERFILE)
+BUILDX_BUILD_ARG_OPTIONS ?= \
 	--build-arg DOCS_PYTHON_IMAGE="$${DOCS_PYTHON_IMAGE:-python}" \
 	--build-arg DOCS_PYTHON_TAG="$${DOCS_PYTHON_TAG:-3.15.3-slim-trixie@sha256:3d798c82cc312c95993cb79b1b22b02c838fc5fa6f43beb5cffe75d067cadc4e}" \
 	--build-arg ALPINE_TAG="$${ALPINE_TAG:-3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc}"
