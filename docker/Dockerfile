@@ -11,7 +11,7 @@
 # Default build-stage image and tag that can be overridden using build args.
 #
 ARG DOCS_PYTHON_IMAGE=python
-ARG DOCS_PYTHON_TAG=3.15.3-slim-trixie@sha256:3d798c82cc312c95993cb79b1b22b02c838fc5fa6f43beb5cffe75d067cadc4e
+ARG DOCS_PYTHON_TAG=3.15.3-slim-trixie@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d
 
 #
 # Default runtime image and tag that can be overridden using build args.
