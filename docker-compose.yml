@@ -48,17 +48,19 @@ services:
   plundarrpedia:
     # Pull the published image from the configured channel
     image: ${PLUNDARRPEDIA_IMAGE_REF}:${PLUNDARRPEDIA_TAG}  # Published GHCR image
+    restart: unless-stopped                                 # Restart after host reboots unless stopped
+    hostname: plundarrpedia                                 # Set the hostname inside the container
+    read_only: true                                         # Prevent writes to the container filesystem
+    mem_limit: ${PLUNDARRPEDIA_MEM_LIMIT}                   # Maximum container memory
+    cpu_shares: ${PLUNDARRPEDIA_CPU_SHARES}                 # Relative CPU scheduling weight
+    logging: *default-logging                               # Rotate the container's access and error logs
+    labels: *disable-watchtower-updates                     # Update the documentation image intentionally
 
-    # Keep the static runtime available without allowing filesystem writes
-    restart: unless-stopped  # Restart after host reboots unless stopped
-    hostname: plundarrpedia  # Set the hostname inside the container
-    read_only: true          # Prevent writes to the container filesystem
-
-    # Prevent the container from acquiring additional privileges
+    # Set security options for the container
     security_opt:
       - no-new-privileges:true  # Prevent processes from gaining new privileges
 
-    # Drop all Linux capabilities from the static runtime
+    # Drop Linux capabilities from the container to reduce attack surface
     cap_drop:
       - ALL  # Remove every Linux capability from the runtime
 
@@ -69,16 +71,6 @@ services:
     # Publish the internal unprivileged web server port
     ports:
       - "${PLUNDARRPEDIA_HOST_PORT}:8080"  # Configurable host port to the image's fixed HTTP port
-
-    # Bound the resources used by the static site container
-    mem_limit: ${PLUNDARRPEDIA_MEM_LIMIT}    # Maximum container memory
-    cpu_shares: ${PLUNDARRPEDIA_CPU_SHARES}  # Relative CPU scheduling weight
-
-    # Require intentional image updates
-    labels: *disable-watchtower-updates  # Update the documentation image intentionally
-
-    # Rotate container logs to limit disk usage
-    logging: *default-logging  # Rotate the container's access and error logs
 
     # Verify that the static web server responds from inside the container
     healthcheck:
