@@ -114,8 +114,8 @@ BUILDX_TAG_OPTIONS       ?= --tag ghcr.io/scottgigawatt/plundarrpedia:multiarch-
 BUILDX_FILE_OPTIONS      ?= --file $(DOCKERFILE)
 BUILDX_BUILD_ARG_OPTIONS ?= \
 	--build-arg DOCS_PYTHON_IMAGE="$${DOCS_PYTHON_IMAGE:-python}" \
-	--build-arg DOCS_PYTHON_TAG="$${DOCS_PYTHON_TAG:-3.15.3-slim-trixie@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d}" \
-	--build-arg ALPINE_TAG="$${ALPINE_TAG:-3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc}"
+	--build-arg DOCS_PYTHON_TAG="$${DOCS_PYTHON_TAG:-3.15.3-slim-trixie@sha256:614f36057c9e5cc2d5e0f537d9e6986170e27bc010d05aefe969ab3e11da9f5f}" \
+	--build-arg ALPINE_TAG="$${ALPINE_TAG:-3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e}"
 
 #
 # Docker Compose command compatible with 'docker compose' (v2) and
