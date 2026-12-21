@@ -76,11 +76,16 @@ body {
 .md-header,
 .md-tabs {
   background-image: linear-gradient(115deg, var(--pedia-ink) 0%, var(--pedia-deep) 60%, #65415f 100%);
+  color: var(--pedia-mist);
 }
 
 .md-header {
   border-bottom: 1px solid rgb(212 154 102 / 38%);
   box-shadow: 0 0.35rem 1.4rem rgb(12 9 22 / 22%);
+}
+
+.md-header .md-search__button {
+  color: var(--pedia-mist);
 }
 
 .md-header__button.md-logo {
