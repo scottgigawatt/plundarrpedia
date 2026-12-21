@@ -52,7 +52,7 @@ Set the browser address and sign in with the generated password using [Homepage 
 
 Anyone who can reach the picker can change the palette for everyone. Keep it on a trusted network or use an authenticated reverse proxy that forwards the original Host header.
 
-1. Select **Swatcharr** in Maraudarr alongside the apps you want to theme and generate the stack. To generate the optional qBittorrent integration, use the published Maraudarr `edge` image in place of `latest` before generation.
+1. Select **Swatcharr** in Maraudarr alongside the apps you want to theme and generate the stack. The optional qBittorrent integration requires Maraudarr 3.8.0 or later.
 2. Check `SWATCHARR_WEBUI_PORT` in the generated `.env`. If you use a reverse proxy, set `SWATCHARR_ALLOWED_HOST` to its hostname. To pull the picker from Docker Hub, set `SWATCHARR_IMAGE=docker.io/scottgigawatt/swatcharr` and keep the generated stable `SWATCHARR_TAG=latest`. Swatcharr publishes the client assets when it starts.
 3. Apply the generated Compose project. Open your host at the picker port or use the **Swatcharr** card if you selected Homepage. For apps that need a one-time setup, follow [Plundarr’s Swatcharr instructions](https://github.com/scottgigawatt/plundarr/blob/main/docker/services/swatcharr/README.md).
 4. Choose a swatch, select **Apply theme**, and reload a connected app to see its colors change. To restore the app’s own colors, apply **App default**.
