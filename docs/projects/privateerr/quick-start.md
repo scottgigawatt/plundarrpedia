@@ -38,19 +38,19 @@ Generate the shared recovery key locally, then paste it into `PRIVATEERR_GLUETUN
 openssl rand -hex 24
 ```
 
-Keep `PIA_VPN_PROTOCOL=wireguard`, `PIA_CONNECT=false`, `PIA_PF=true`, `PRIVATEERR_AUTO_RECOVER=true`, and `QBITTORRENT_PORT_SYNC=true`. The Privateerr container and the Gluetun VPN container mount the same host directory, `config/gluetun/`; Privateerr installs the integration scripts there at startup.
+Keep `PIA_VPN_PROTOCOL=wireguard`, `PIA_CONNECT=false`, `PIA_PF=true`, `PRIVATEERR_KEEPALIVE=true`, `PRIVATEERR_AUTO_RECOVER=true`, and `QBITTORRENT_PORT_SYNC=true`. The Privateerr container and the Gluetun VPN container mount the same host directory, `config/gluetun/`; Privateerr installs the integration scripts there at startup.
 
 > [!WARNING]
 > Keep `.env`, WireGuard files, API keys, and unsanitized logs private. Do not commit them or paste them into support requests.
 
 ## 2. Start the published images
 
-Run from the `privateerr` checkout:
+Run from the `privateerr` checkout. Continue to the startup command once the pull succeeds:
 
 ```sh
 docker compose config --quiet
 docker compose pull privateerr gluetun qbittorrent
-docker compose up --detach --no-build privateerr gluetun qbittorrent
+docker compose up --detach --no-build --pull never privateerr gluetun qbittorrent
 docker compose ps
 ```
 
