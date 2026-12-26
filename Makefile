@@ -114,7 +114,7 @@ BUILDX_TAG_OPTIONS       ?= --tag ghcr.io/scottgigawatt/plundarrpedia:multiarch-
 BUILDX_FILE_OPTIONS      ?= --file $(DOCKERFILE)
 BUILDX_BUILD_ARG_OPTIONS ?= \
 	--build-arg DOCS_PYTHON_IMAGE="$${DOCS_PYTHON_IMAGE:-python}" \
-	--build-arg DOCS_PYTHON_TAG="$${DOCS_PYTHON_TAG:-3.15.3-slim-trixie@sha256:614f36057c9e5cc2d5e0f537d9e6986170e27bc010d05aefe969ab3e11da9f5f}" \
+	--build-arg DOCS_PYTHON_TAG="$${DOCS_PYTHON_TAG:-3.15.3-slim-trixie@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a}" \
 	--build-arg ALPINE_TAG="$${ALPINE_TAG:-3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e}"
 
 #
