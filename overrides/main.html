@@ -3,7 +3,7 @@
 
   SPDX-License-Identifier: Apache-2.0
 
-  main.html: Zensical theme metadata overrides.
+  main.html: Add the animated Plundarrpedia homepage and site metadata.
 #}
 
 {% extends "base.html" %}
@@ -12,4 +12,24 @@
   <meta name="theme-color" content="#211a3a" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Plundarrpedia" />
+{% endblock %}
+
+{% block content %}
+  {% if page and page.meta.landing %}
+    <div class="landing-art" aria-hidden="true">
+      {% include "partials/compass.svg" %}
+      <canvas hidden></canvas>
+    </div>
+    <div class="landing-controls" hidden>
+      <button type="button" class="landing-pause" aria-label="Pause animation">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+      </button>
+      <button type="button" class="landing-replay" aria-label="Replay animation">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/>
+        </svg>
+      </button>
+    </div>
+  {% endif %}
+  {{ super() }}
 {% endblock %}

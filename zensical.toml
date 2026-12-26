@@ -19,7 +19,8 @@ repo_url = "https://github.com/scottgigawatt/plundarrpedia"
 edit_uri = "edit/main/docs/"
 site_dir = "site"
 strict = true
-extra_css = ["assets/stylesheets/extra.css"]
+extra_css = ["assets/stylesheets/extra.css", "assets/stylesheets/landing.css"]
+extra_javascript = ["assets/js/landing.js"]
 
 # Keep these existing public routes available through direct links.
 not_in_nav = """
@@ -251,4 +252,5 @@ manual = true
 # Preview selected linked headings without interrupting setup procedures.
 #
 [[project.markdown_extensions."zensical.extensions.preview".configurations]]
+sources.exclude = ["index.md"]
 targets.include = ["reference/commands.md", "projects/plundarr/quick-start.md", "projects/plundarr/configuration.md", "guides/storage-and-permissions.md"]
