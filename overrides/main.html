@@ -30,6 +30,8 @@
         </svg>
       </button>
     </div>
+    {{ page.content }}
+  {% else %}
+    {{ super() }}
   {% endif %}
-  {{ super() }}
 {% endblock %}
