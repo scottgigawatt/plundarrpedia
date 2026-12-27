@@ -16,6 +16,10 @@
     // Add Plundarrpedia terminology to the spell checker.
     //
     "cSpell.words": [
+        "fract",
+        "linejoin",
+        "mediump",
+        "webglcontextlost",
         "absmiddle",
         "accDescr",
         "argjson",

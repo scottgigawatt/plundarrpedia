@@ -2,11 +2,32 @@
 title: Start here
 description: Run a working VPN download stack, then generate and expand your media stack.
 icon: material/map
+landing: true
+hide:
+  - navigation
+  - toc
+  - path
 ---
 
-# Start your media stack
+<div class="landing-copy" markdown="1">
 
-Run Privateerr with Gluetun and qBittorrent, or generate the larger Plundarr stack through Maraudarr's interactive terminal. These guides start with published images; building source is optional.
+Plundarrpedia
+{ .landing-name }
+
+# Your guide to *self-hosting.* { #start-your-media-stack }
+
+Set up a VPN download stack with Privateerr or build a full media stack with Plundarr. Follow the guides for Docker, Synology, or TrueNAS.
+
+[Start with Privateerr](projects/privateerr/quick-start.md){ .landing-primary }
+[Explore Plundarr](projects/plundarr/quick-start.md){ .landing-secondary }
+
+</div>
+
+<div class="landing-guides" markdown="1">
+
+## Choose your starting point
+
+Both quick starts use published images. You can generate the larger stack through Maraudarr’s interactive terminal.
 
 <div class="grid cards" markdown>
 
@@ -37,3 +58,5 @@ Use Docker with Compose v2, private storage for settings, and an active Private 
 For NAS deployment, use the [Synology or TrueNAS guide](guides/index.md) at the deployment step. You can generate a stack on a workstation and transfer it to the NAS.
 
 [See how the containers connect](start-here/architecture.md). The Privateerr container generates the PIA WireGuard configuration file and can recover stale VPN connections; Gluetun carries VPN traffic.
+
+</div>
