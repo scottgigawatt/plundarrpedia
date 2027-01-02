@@ -1,5 +1,5 @@
 #
-# Copyright 2026 Scott Gigawatt
+# Copyright 2026-2027 Scott Gigawatt
 #
 # SPDX-License-Identifier: Apache-2.0
 #
@@ -13,7 +13,7 @@
 site_name = "Plundarrpedia"
 site_description = "Run Privateerr and Plundarr with practical Docker and NAS setup guides."
 site_url = "https://scottgigawatt.github.io/plundarrpedia/"
-copyright = "Copyright &copy; 2026 Scott Gigawatt"
+copyright = "Copyright &copy; 2026-2027 Scott Gigawatt"
 repo_name = "scottgigawatt/plundarrpedia"
 repo_url = "https://github.com/scottgigawatt/plundarrpedia"
 edit_uri = "edit/main/docs/"
